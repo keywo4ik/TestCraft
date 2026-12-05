@@ -951,3 +951,517 @@
                 }
             };
         }
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 13: Строительство/разрушение блоков + ввод ПК/моб ═══ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+        function tryPlaceBlockAt(intersect) {
+            const mesh = intersect.object;
+            const pos = mesh.position;
+            const bx = Math.floor(pos.x - 0.5);
+            const by = Math.floor(pos.y - 0.5);
+            const bz = Math.floor(pos.z - 0.5);
+            const point = intersect.point;
+            const dx = point.x - pos.x, dy = point.y - pos.y, dz = point.z - pos.z;
+            let nx = 0, ny = 0, nz = 0;
+            const ax = Math.abs(dx), ay = Math.abs(dy), az = Math.abs(dz);
+            if (ax >= ay && ax >= az) nx = Math.sign(dx);
+            else if (ay >= ax && ay >= az) ny = Math.sign(dy);
+            else nz = Math.sign(dz);
+            const newX = bx + nx, newY = by + ny, newZ = bz + nz;
+            if (isSolid(newX, newY, newZ)) return;
+            addBlock(newX, newY, newZ, BLOCK_TYPES.GRASS);
+            if (gameMode === 'multiplayer' && socket && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ type: 'place_block', x: newX, y: newY, z: newZ, blockType: BLOCK_TYPES.GRASS }));
+            }
+        }
+
+        function tryRemoveBlockAt(intersect) {
+            const pos = intersect.object.position;
+            const bx = Math.floor(pos.x - 0.5);
+            const by = Math.floor(pos.y - 0.5);
+            const bz = Math.floor(pos.z - 0.5);
+            if (removeBlock(bx, by, bz)) {
+                if (gameMode === 'multiplayer' && socket && socket.readyState === WebSocket.OPEN) {
+                    socket.send(JSON.stringify({ type: 'remove_block', x: bx, y: by, z: bz }));
+                }
+            }
+        }
+
+        function raycastCenter() {
+            raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+            const meshes = Array.from(blocks.values()).map(b => b.mesh);
+            return raycaster.intersectObjects(meshes);
+        }
+
+        renderer.domElement.addEventListener('pointerdown', (e) => {
+            if (!isGameActive || deviceType !== 'pc') return;
+
+            if (gameMode === 'pvp') {
+                if (!controls.isLocked) return;
+                if (e.button === 0) attack();
+                else if (e.button === 2) {
+                    if (player.weapon === 2) attack();
+                    else { const old = player.weapon; selectWeapon(2); setTimeout(() => selectWeapon(old), 300); }
+                }
+                return;
+            }
+
+            if (gameMode === 'single' || gameMode === 'multiplayer') {
+                if (!controls.isLocked) return;
+                const rect = renderer.domElement.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                const y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(new THREE.Vector2(x, y), camera);
+                const meshes = Array.from(blocks.values()).map(b => b.mesh);
+                const intersects = raycaster.intersectObjects(meshes);
+                if (intersects.length > 0) {
+                    if (e.button === 0) tryRemoveBlockAt(intersects[0]);
+                    else if (e.button === 2) tryPlaceBlockAt(intersects[0]);
+                }
+            }
+        });
+
+        renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+
+        document.getElementById('action-btn').addEventListener('touchstart', (e) => {
+            if (!isGameActive || deviceType !== 'mobile') return;
+            e.preventDefault(); e.stopPropagation();
+            if (gameMode === 'pvp') { attack(); return; }
+            const intersects = raycastCenter();
+            if (intersects.length > 0) tryPlaceBlockAt(intersects[0]);
+        }, { passive: false });
+
+        document.getElementById('weapon-switch-btn').addEventListener('touchstart', (e) => {
+            if (!isGameActive || deviceType !== 'mobile' || gameMode !== 'pvp') return;
+            e.preventDefault(); e.stopPropagation();
+            selectWeapon((player.weapon + 1) % 3);
+        }, { passive: false });
+
+        document.getElementById('shield-btn').addEventListener('touchstart', (e) => {
+            if (!isGameActive || deviceType !== 'mobile' || gameMode !== 'pvp') return;
+            e.preventDefault(); e.stopPropagation();
+            if (player.weapon !== 2) selectWeapon(2); else attack();
+        }, { passive: false });
+
+        let touchTimer = null;
+        renderer.domElement.addEventListener('touchstart', (e) => {
+            if (!isGameActive || deviceType !== 'mobile') return;
+            if (gameMode !== 'single' && gameMode !== 'multiplayer') return;
+            const touch = e.touches[0];
+            touchTimer = setTimeout(() => {
+                const rect = renderer.domElement.getBoundingClientRect();
+                const x = ((touch.clientX - rect.left) / rect.width) * 2 - 1;
+                const y = -((touch.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(new THREE.Vector2(x, y), camera);
+                const meshes = Array.from(blocks.values()).map(b => b.mesh);
+                const intersects = raycaster.intersectObjects(meshes);
+                if (intersects.length > 0) tryRemoveBlockAt(intersects[0]);
+            }, 500);
+        }, { passive: true });
+        renderer.domElement.addEventListener('touchmove',  () => { if (touchTimer) clearTimeout(touchTimer); }, { passive: true });
+        renderer.domElement.addEventListener('touchend',   () => { if (touchTimer) clearTimeout(touchTimer); }, { passive: true });
+        <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 14: Джойстик + кнопка прыжка + клавиатура ══════ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+        const joystickArea = document.getElementById('joystick-area');
+        const joystickKnob = document.getElementById('joystick-knob');
+        let joystickActive = false, joystickId = null;
+
+        function getJoystickPos(cx, cy) {
+            const rect = joystickArea.getBoundingClientRect();
+            const x = rect.left + rect.width/2, y = rect.top + rect.height/2;
+            const max = rect.width/2 - 20;
+            let dx = cx - x, dy = cy - y;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            if (dist > max) { dx = dx/dist*max; dy = dy/dist*max; }
+            return { dx, dy, maxDist: max };
+        }
+
+        function updateJoystick(cx, cy) {
+            const pos = getJoystickPos(cx, cy);
+            joystickKnob.style.transform = `translate(calc(-50% + ${pos.dx}px), calc(-50% + ${pos.dy}px))`;
+            const nx = pos.dx/pos.maxDist, ny = pos.dy/pos.maxDist;
+            const dead = 0.15;
+            keys.w = Math.abs(ny) > dead && ny < -0.1;
+            keys.s = Math.abs(ny) > dead && ny >  0.1;
+            keys.a = Math.abs(nx) > dead && nx < -0.1;
+            keys.d = Math.abs(nx) > dead && nx >  0.1;
+        }
+
+        function resetJoystick() {
+            joystickKnob.style.transform = 'translate(-50%,-50%)';
+            keys.w = keys.a = keys.s = keys.d = false;
+            joystickActive = false;
+        }
+
+        joystickArea.addEventListener('touchstart', (e) => {
+            if (!isGameActive || deviceType !== 'mobile') return;
+            e.preventDefault(); e.stopPropagation();
+            joystickActive = true;
+            const touch = e.touches[0];
+            joystickId = touch.identifier;
+            updateJoystick(touch.clientX, touch.clientY);
+            joystickKnob.classList.add('pressed');
+        }, { passive: false });
+
+        joystickArea.addEventListener('touchmove', (e) => {
+            if (!isGameActive || deviceType !== 'mobile' || !joystickActive) return;
+            e.preventDefault(); e.stopPropagation();
+            for (const t of e.touches) if (t.identifier === joystickId) updateJoystick(t.clientX, t.clientY);
+        }, { passive: false });
+
+        joystickArea.addEventListener('touchend', (e) => {
+            if (!isGameActive || deviceType !== 'mobile') return;
+            e.preventDefault(); e.stopPropagation();
+            resetJoystick();
+            joystickKnob.classList.remove('pressed');
+        }, { passive: false });
+        joystickArea.addEventListener('touchcancel', resetJoystick);
+
+        document.getElementById('jump-btn').addEventListener('touchstart', (e) => {
+            if (!isGameActive || deviceType !== 'mobile') return;
+            e.preventDefault(); e.stopPropagation();
+            keys.space = true;
+        }, { passive: false });
+        document.getElementById('jump-btn').addEventListener('touchend', (e) => {
+            if (!isGameActive || deviceType !== 'mobile') return;
+            e.preventDefault(); e.stopPropagation();
+            keys.space = false;
+        }, { passive: false });
+        document.getElementById('jump-btn').addEventListener('touchcancel', () => keys.space = false);
+
+        window.addEventListener('keydown', (e) => {
+            const code = e.code;
+            if (['KeyW','KeyA','KeyS','KeyD','Space','Digit1','Digit2','Digit3'].includes(code)) e.preventDefault();
+            if (!isGameActive || deviceType !== 'pc') return;
+            if (code === 'KeyW') keys.w = true;
+            else if (code === 'KeyA') keys.a = true;
+            else if (code === 'KeyS') keys.s = true;
+            else if (code === 'KeyD') keys.d = true;
+            else if (code === 'Space') keys.space = true;
+            else if (gameMode === 'pvp') {
+                if (code === 'Digit1') selectWeapon(0);
+                else if (code === 'Digit2') selectWeapon(1);
+                else if (code === 'Digit3') selectWeapon(2);
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            const code = e.code;
+            if (['KeyW','KeyA','KeyS','KeyD','Space'].includes(code)) e.preventDefault();
+            if (!isGameActive || deviceType !== 'pc') return;
+            if (code === 'KeyW') keys.w = false;
+            else if (code === 'KeyA') keys.a = false;
+            else if (code === 'KeyS') keys.s = false;
+            else if (code === 'KeyD') keys.d = false;
+            else if (code === 'Space') keys.space = false;
+        });
+        <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 15: Загрузка, меню, настройки ══════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+        const deviceModal    = document.getElementById('device-modal');
+        const loadingScreen  = document.getElementById('loading-screen');
+        const menuEl         = document.getElementById('menu');
+        const progressFill   = document.getElementById('progress-fill');
+        const progressText   = document.getElementById('progress-text');
+        const progressDetail = document.getElementById('progress-detail');
+
+        function startLoading(device) {
+            deviceModal.classList.add('hidden');
+            loadingScreen.classList.remove('hidden');
+            progressFill.style.width = '0%';
+            progressText.textContent = '0%';
+            progressDetail.textContent = 'Инициализация...';
+
+            let progress = 0;
+            const steps = [
+                { at: 10,  detail: 'Загрузка движка...' },
+                { at: 25,  detail: 'Подготовка текстур...' },
+                { at: 45,  detail: 'Создание мира...' },
+                { at: 65,  detail: 'Настройка освещения...' },
+                { at: 85,  detail: 'Загрузка игроков...' },
+                { at: 100, detail: 'Готово!' }
+            ];
+
+            const interval = setInterval(() => {
+                progress += Math.random() * 4 + 2;
+                if (progress > 100) progress = 100;
+                progressFill.style.width = progress + '%';
+                progressText.textContent = Math.floor(progress) + '%';
+                for (let i = steps.length - 1; i >= 0; i--) {
+                    if (progress >= steps[i].at) { progressDetail.textContent = steps[i].detail; break; }
+                }
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        loadingScreen.classList.add('hidden');
+                        menuEl.classList.remove('hidden');
+                        isMenuVisible = true;
+                        deviceType = device;
+                        controls.lockSpeed = device === 'mobile' ? 0.008 : 0.002;
+                        console.log('✅ Загрузка завершена! Устройство:', device);
+                    }, 300);
+                }
+            }, 60);
+        }
+
+        document.querySelectorAll('.device-btn').forEach(btn => {
+            btn.addEventListener('click', () => startLoading(btn.dataset.device));
+        });
+
+        document.getElementById('btn-settings').addEventListener('click', () => {
+            document.getElementById('settings-modal').classList.remove('hidden');
+        });
+
+        document.getElementById('settings-close').addEventListener('click', () => {
+            document.getElementById('settings-modal').classList.add('hidden');
+        });
+        <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 16: Кнопки меню (single / pvp / multi / exit) ══ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+        document.getElementById('btn-single').addEventListener('click', () => {
+            if (!deviceType) { deviceModal.classList.remove('hidden'); return; }
+            startGame('single');
+        });
+
+        document.getElementById('btn-pvp').addEventListener('click', () => {
+            if (!deviceType) { deviceModal.classList.remove('hidden'); return; }
+            startGame('pvp');
+        });
+
+        document.getElementById('btn-multi').addEventListener('click', () => {
+            if (!deviceType) { deviceModal.classList.remove('hidden'); return; }
+            const modal       = document.getElementById('connect-modal');
+            const serverInput = document.getElementById('input-server');
+            const nameInput   = document.getElementById('input-name');
+            serverInput.value = guessDefaultServer();
+            nameInput.value   = localStorage.getItem('testcraft_name') || ('Player' + Math.floor(Math.random()*1000));
+            document.getElementById('connect-status').textContent = '';
+            document.getElementById('connect-status').className = '';
+            modal.classList.remove('hidden');
+        });
+
+        document.getElementById('connect-cancel').addEventListener('click', () => {
+            document.getElementById('connect-modal').classList.add('hidden');
+        });
+
+        document.getElementById('connect-go').addEventListener('click', () => {
+            const url  = document.getElementById('input-server').value.trim();
+            const name = document.getElementById('input-name').value.trim() || 'Player';
+            if (!url) {
+                const s = document.getElementById('connect-status');
+                s.textContent = '⚠️ Укажите адрес сервера'; s.className = 'error';
+                return;
+            }
+            localStorage.setItem('testcraft_name', name);
+            connectToServer(url, name);
+        });
+
+        document.getElementById('btn-exit').addEventListener('click', () => {
+            if (socket) socket.close();
+            if (confirm('Вы уверены? Закройте вкладку для выхода.')) window.close();
+        });
+        <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 17: startGame + мобильная камера ═══════════════ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+        const pvpHud          = document.getElementById('pvp-hud');
+        const gameHud         = document.getElementById('game-hud');
+        const weaponSelect    = document.getElementById('weapon-select');
+        const ingameHint      = document.getElementById('ingame-hint');
+        const actionBtn       = document.getElementById('action-btn');
+        const weaponSwitchBtn = document.getElementById('weapon-switch-btn');
+        const shieldBtn       = document.getElementById('shield-btn');
+
+        function startGame(mode) {
+            gameMode = mode;
+            menuEl.classList.add('hidden');
+            isGameActive = true;
+            isMenuVisible = false;
+
+            if (mode === 'pvp') {
+                pvpHud.classList.add('active');
+                gameHud.classList.remove('active');
+                weaponSelect.classList.remove('hidden');
+                weaponSwitchBtn.classList.add('active');
+                shieldBtn.classList.add('active');
+                actionBtn.textContent = '⚔️';
+                ingameHint.textContent = 'WASD — ходьба · Пробел — прыжок · 1-3 — оружие · ЛКМ — атака · ПКМ — щит';
+
+                enemy.position.set(0, 0, 10);
+                for (let y = 10; y >= 0; y--) if (isSolid(0, y, 0)) { enemy.position.y = y+1; break; }
+                enemy.health = enemy.maxHealth;
+                enemy.isBlocking = false;
+            } else {
+                pvpHud.classList.remove('active');
+                gameHud.classList.add('active');
+                weaponSelect.classList.add('hidden');
+                weaponSwitchBtn.classList.remove('active');
+                shieldBtn.classList.remove('active');
+                actionBtn.textContent = '🧱';
+                ingameHint.textContent = mode === 'multiplayer'
+                    ? 'WASD — ходьба · ЛКМ — удалить блок · ПКМ — поставить'
+                    : 'WASD — ходьба · Пробел — прыжок · ЛКМ — удалить блок · ПКМ — поставить';
+                enemy.health = 0;
+            }
+
+            if (blocks.size === 0) createWorld();
+
+            camera.position.set(0, 2, 0);
+            for (let y = 10; y >= 0; y--) if (isSolid(0, y, 0)) { camera.position.y = y+2; break; }
+            player.health = player.maxHealth;
+            player.isBlocking = false;
+            updateHealthBars();
+            updateNetStatus();
+
+            if (deviceType === 'mobile') {
+                document.getElementById('joystick-area').classList.add('active');
+                document.getElementById('jump-btn').classList.add('active');
+                actionBtn.classList.add('active');
+                if (mode === 'pvp') {
+                    weaponSwitchBtn.classList.add('active');
+                    shieldBtn.classList.add('active');
+                }
+            } else {
+                document.getElementById('joystick-area').classList.remove('active');
+                document.getElementById('jump-btn').classList.remove('active');
+                actionBtn.classList.remove('active');
+                weaponSwitchBtn.classList.remove('active');
+                shieldBtn.classList.remove('active');
+            }
+
+            ingameHint.classList.remove('hidden');
+            if (deviceType === 'pc') controls.lock();
+            console.log(`🎮 Режим "${mode}" запущен`);
+        }
+
+        let prevTX = 0, prevTY = 0, isCam = false;
+
+        renderer.domElement.addEventListener('touchstart', (e) => {
+            if (!isGameActive || deviceType !== 'mobile') return;
+            const t = e.touches[0];
+            const rects = [joystickArea, document.getElementById('jump-btn'), actionBtn, weaponSwitchBtn, shieldBtn, weaponSelect];
+            for (const el of rects) {
+                if (!el) continue;
+                const r = el.getBoundingClientRect();
+                if (t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom) return;
+            }
+            isCam = true; prevTX = t.clientX; prevTY = t.clientY;
+        }, { passive: true });
+
+        renderer.domElement.addEventListener('touchmove', (e) => {
+            if (!isGameActive || deviceType !== 'mobile' || !isCam) return;
+            const t = e.touches[0];
+            const dx = t.clientX - prevTX, dy = t.clientY - prevTY;
+            const euler = new THREE.Euler(0,0,0,'YXZ');
+            euler.setFromQuaternion(camera.quaternion);
+            euler.y -= dx * 0.005;
+            euler.x -= dy * 0.005;
+            euler.x = Math.max(-Math.PI/2 + 0.1, Math.min(Math.PI/2 - 0.1, euler.x));
+            camera.quaternion.setFromEuler(euler);
+            prevTX = t.clientX; prevTY = t.clientY;
+        }, { passive: true });
+
+        renderer.domElement.addEventListener('touchend',    () => isCam = false, { passive: true });
+        renderer.domElement.addEventListener('touchcancel', () => isCam = false, { passive: true });
+        <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 18: Игровой цикл, resize, закрытие ═════════════ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+        const clock = new THREE.Clock();
+
+        function animate() {
+            const delta = Math.min(clock.getDelta(), 0.05);
+            const now = performance.now();
+
+            if (isMenuVisible) {
+                const angle = now * 0.0002;
+                camera.position.set(25 * Math.sin(angle), 12, 25 * Math.cos(angle));
+                camera.lookAt(0, 0, 0);
+            }
+
+            if (isGameActive) {
+                const shouldMove = (deviceType === 'pc' && controls.isLocked) || (deviceType === 'mobile');
+
+                if (shouldMove) {
+                    const forward = new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
+                    forward.y = 0; forward.normalize();
+                    const right = new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
+                    right.y = 0; right.normalize();
+
+                    let mx = 0, mz = 0;
+                    if (keys.w) { mx += forward.x; mz += forward.z; }
+                    if (keys.s) { mx -= forward.x; mz -= forward.z; }
+                    if (keys.a) { mx -= right.x;   mz -= right.z; }
+                    if (keys.d) { mx += right.x;   mz += right.z; }
+                    const len = Math.sqrt(mx*mx + mz*mz);
+                    if (len > 0) { mx /= len; mz /= len; }
+
+                    velocity.x = mx * WALK_SPEED;
+                    velocity.z = mz * WALK_SPEED;
+                    velocity.y += GRAVITY * delta;
+                    if (keys.space && onGround) { velocity.y = JUMP_SPEED; onGround = false; }
+
+                    const pos = camera.position.clone();
+                    onGround = applyPhysics(pos, velocity, delta);
+                    camera.position.copy(pos);
+                    player.position.copy(pos);
+
+                    playerMesh.position.copy(camera.position);
+                    playerMesh.position.y += 1.2;
+                    const rot = new THREE.Euler(0,0,0,'YXZ');
+                    rot.setFromQuaternion(camera.quaternion);
+                    playerMesh.rotation.y = rot.y;
+                }
+
+                if (gameMode === 'pvp') {
+                    player.attackCooldown = Math.max(0, player.attackCooldown - delta);
+                    updateArrows(delta);
+                    updateEnemy(delta);
+                    updateHealthBars();
+
+                    if (player.health <= 0 && player.health > -1) {
+                        player.health = -1;
+                        showCombatStatus('💀 Вы погибли! Ожидание...', 'hit');
+                        setTimeout(() => {
+                            player.health = player.maxHealth;
+                            camera.position.set(0, 5, 0);
+                            velocity.set(0, 0, 0);
+                            updateHealthBars();
+                            showCombatStatus('🔄 Возрождение!', 'heal');
+                        }, 3000);
+                    }
+                } else if (gameMode === 'single') {
+                    if (player.health <= 0) {
+                        player.health = player.maxHealth;
+                        camera.position.set(0, 5, 0);
+                        velocity.set(0, 0, 0);
+                        updateHealthBars();
+                    }
+                } else if (gameMode === 'multiplayer') {
+                    animateRemotePlayers();
+                    if (socket && socket.readyState === WebSocket.OPEN && now - lastMoveSend > 66) {
+                        lastMoveSend = now;
+                        socket.send(JSON.stringify({
+                            type: 'move',
+                            pos: [camera.position.x, camera.position.y, camera.position.z],
+                            yaw: playerMesh.rotation.y
+                        }));
+                    }
+                }
+            }
+
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        console.log('🎮 Test Craft загружен. Режимы: Одиночная, Сетевая, PvP. Рендер без шейдеров.');
+    </script>
+</body>
+</html>
