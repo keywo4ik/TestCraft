@@ -1,3 +1,6 @@
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 1: Шапка + базовые стили ═════════════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -9,30 +12,23 @@
         body { overflow: hidden; font-family: 'Segoe UI', Tahoma, sans-serif; background: #1a1a2e; touch-action: none; position: fixed; width: 100%; height: 100%; }
         canvas { display: block; touch-action: none; }
 
-        .overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 25;
-            display: flex; justify-content: center; align-items: center;
-            transition: opacity 0.4s ease;
-        }
+        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 25; display: flex; justify-content: center; align-items: center; transition: opacity 0.4s ease; }
         .overlay.hidden { opacity: 0; pointer-events: none; }
 
-        #device-modal { z-index: 30; }
-        #device-modal .modal-box {
-            background: linear-gradient(145deg, #2a2a4a, #1a1a2e);
-            padding: 40px 50px; border-radius: 24px; border: 2px solid #7cb342;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.8); text-align: center;
-            max-width: 440px; width: 90%; animation: popIn 0.3s ease;
-        }
-        #device-modal h2 { color: #fff; font-size: 28px; margin-bottom: 8px; }
-        #device-modal p { color: #aaa; font-size: 16px; margin-bottom: 24px; }
+        .modal-box { background: linear-gradient(145deg, #2a2a4a, #1a1a2e); padding: 40px 50px; border-radius: 24px; border: 2px solid #7cb342; box-shadow: 0 20px 60px rgba(0,0,0,0.8); text-align: center; max-width: 440px; width: 90%; animation: popIn 0.3s ease; }
+        #connect-modal .modal-box { border-color: #ffa726; }
+        #settings-modal .modal-box { border-color: #2196f3; }
+
+        .modal-box h2 { color: #fff; font-size: 28px; margin-bottom: 12px; }
+        .modal-box h2 span { color: #7cb342; }
+        #connect-modal h2 span { color: #ffa726; }
+        #settings-modal h2 span { color: #2196f3; }
+        .modal-box p { color: #aaa; font-size: 16px; margin-bottom: 20px; }
+        <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 2: Стили кнопок и загрузки ═══════════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
         .device-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
-        .device-btn {
-            padding: 16px 32px; font-size: 20px; font-weight: 600; border: none;
-            border-radius: 14px; cursor: pointer; transition: all 0.2s ease;
-            flex: 1; min-width: 120px; color: #fff;
-            background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.2);
-        }
+        .device-btn { padding: 16px 32px; font-size: 20px; font-weight: 600; border: none; border-radius: 14px; cursor: pointer; transition: all 0.2s ease; flex: 1; min-width: 120px; color: #fff; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.2); }
         .device-btn:hover { transform: scale(1.05); background: rgba(255,255,255,0.2); }
         .device-btn.pc { background: #3f51b5; border-color: #5c6bc0; }
         .device-btn.pc:hover { background: #5c6bc0; }
@@ -41,12 +37,7 @@
         .device-btn .icon { font-size: 32px; display: block; margin-bottom: 4px; }
 
         #loading-screen { z-index: 35; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); }
-        #loading-screen .loading-box {
-            background: linear-gradient(145deg, #2a2a4a, #1a1a2e);
-            padding: 40px 50px; border-radius: 24px; border: 2px solid #7cb342;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.9); text-align: center;
-            max-width: 440px; width: 90%; animation: popIn 0.4s ease;
-        }
+        #loading-screen .loading-box { background: linear-gradient(145deg, #2a2a4a, #1a1a2e); padding: 40px 50px; border-radius: 24px; border: 2px solid #7cb342; box-shadow: 0 20px 60px rgba(0,0,0,0.9); text-align: center; max-width: 440px; width: 90%; }
         #loading-screen h2 { color: #fff; font-size: 28px; margin-bottom: 20px; letter-spacing: 2px; }
         #loading-screen h2 span { color: #7cb342; }
         .progress-container { width: 100%; margin: 20px 0; }
@@ -54,63 +45,16 @@
         .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #7cb342, #8bc34a); border-radius: 30px; transition: width 0.15s ease; }
         #progress-text { color: #ccc; font-size: 18px; margin-top: 12px; font-weight: 600; }
         #progress-detail { color: #888; font-size: 14px; margin-top: 6px; }
-
-        #settings-modal { z-index: 32; }
-        #settings-modal .modal-box {
-            background: linear-gradient(145deg, #2a2a4a, #1a1a2e);
-            padding: 40px 50px; border-radius: 24px; border: 2px solid #2196f3;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.8); text-align: center;
-            max-width: 440px; width: 90%; animation: popIn 0.3s ease;
-        }
-        #settings-modal h2 { color: #fff; font-size: 28px; margin-bottom: 20px; }
-        #settings-modal h2 span { color: #2196f3; }
-        .setting-item {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-        .setting-item:last-child { border-bottom: none; }
-        .setting-item label { color: #ddd; font-size: 18px; font-weight: 500; }
-        .setting-item .toggle-switch {
-            width: 52px; height: 28px; background: #555; border-radius: 14px;
-            cursor: pointer; transition: background 0.3s; flex-shrink: 0;
-            position: relative;
-        }
-        .setting-item .toggle-switch.active { background: #7cb342; }
-        .setting-item .toggle-switch .toggle-knob {
-            position: absolute; top: 3px; left: 3px; width: 22px; height: 22px;
-            background: #fff; border-radius: 50%; transition: transform 0.3s;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-        }
-        .setting-item .toggle-switch.active .toggle-knob { transform: translateX(24px); }
-        .settings-buttons { display: flex; gap: 12px; margin-top: 20px; justify-content: center; }
-        .settings-btn {
-            padding: 12px 32px; font-size: 18px; font-weight: 600; border: none;
-            border-radius: 12px; cursor: pointer; transition: all 0.2s ease;
-            flex: 1;
-        }
-        .settings-btn:hover { transform: scale(1.04); }
-        .settings-btn:active { transform: scale(0.97); }
-        .settings-btn.primary { background: #2196f3; color: #fff; }
-        .settings-btn.primary:hover { background: #42a5f5; }
-        .settings-btn.secondary { background: rgba(255,255,255,0.15); color: #fff; }
-        .settings-btn.secondary:hover { background: rgba(255,255,255,0.25); }
-
-        #menu {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            z-index: 20; pointer-events: auto; transition: opacity 0.4s ease;
-        }
+        <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 3: Стили меню ════════════════════════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+        #menu { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 20; pointer-events: auto; transition: opacity 0.4s ease; }
         #menu.hidden { opacity: 0; pointer-events: none; }
         #menu h1 { font-size: 72px; color: #fff; text-shadow: 0 0 20px rgba(0,0,0,0.8), 0 4px 8px rgba(0,0,0,0.6); margin-bottom: 6px; letter-spacing: 4px; font-weight: 700; }
         #menu h1 span { color: #ff4444; }
         #menu .subtitle { font-size: 18px; color: #ccc; margin-bottom: 32px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
         .menu-buttons { display: flex; flex-direction: column; gap: 14px; min-width: 200px; }
-        .menu-btn {
-            padding: 14px 28px; font-size: 22px; font-weight: 600; border: none;
-            border-radius: 12px; background: rgba(255,255,255,0.12); color: #fff;
-            cursor: pointer; transition: all 0.2s ease; backdrop-filter: blur(2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3); text-align: center; letter-spacing: 1px;
-        }
+        .menu-btn { padding: 14px 28px; font-size: 22px; font-weight: 600; border: none; border-radius: 12px; background: rgba(255,255,255,0.12); color: #fff; cursor: pointer; transition: all 0.2s ease; backdrop-filter: blur(2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); text-align: center; letter-spacing: 1px; }
         .menu-btn:hover { transform: scale(1.04); background: rgba(255,255,255,0.22); }
         .menu-btn:active { transform: scale(0.97); }
         .menu-btn.single { background: #7cb342; color: #1a1a2e; }
@@ -123,18 +67,12 @@
         .menu-btn.settings:hover { background: #42a5f5; }
         .menu-btn.exit { background: #ef5350; color: #fff; }
         .menu-btn.exit:hover { background: #e57373; }
-
-        /* PvP / Игровой HUD */
-        #pvp-hud, #game-hud {
-            position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
-            z-index: 12; display: none; flex-direction: column; align-items: center;
-            gap: 8px; pointer-events: none; width: 90%; max-width: 600px;
-        }
+        <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 4: Стили HUD, оружия, джойстика ═════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+        #pvp-hud, #game-hud { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 12; display: none; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; width: 90%; max-width: 600px; }
         #pvp-hud.active, #game-hud.active { display: flex; }
-        .health-bar-container {
-            width: 100%; background: rgba(0,0,0,0.7); border-radius: 12px;
-            padding: 6px 12px; backdrop-filter: blur(4px); border: 2px solid rgba(255,255,255,0.1);
-        }
+        .health-bar-container { width: 100%; background: rgba(0,0,0,0.7); border-radius: 12px; padding: 6px 12px; backdrop-filter: blur(4px); border: 2px solid rgba(255,255,255,0.1); }
         .health-bar-container .label { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 4px; display: flex; justify-content: space-between; }
         .health-bar-container .label .name { color: #ffdd44; }
         .health-bar { width: 100%; height: 20px; background: #333; border-radius: 10px; overflow: hidden; position: relative; }
@@ -144,122 +82,79 @@
         .health-bar .fill.low { background: linear-gradient(90deg, #f44336, #ff9800) !important; }
         .health-bar .fill-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); color: #fff; font-size: 12px; font-weight: 700; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
 
-        /* Оружие (только для PvP) */
-        #weapon-select {
-            position: absolute; bottom: 130px; left: 50%; transform: translateX(-50%);
-            display: flex; gap: 16px; background: rgba(0,0,0,0.7); padding: 12px 20px;
-            border-radius: 14px; z-index: 10; pointer-events: auto; transition: opacity 0.5s;
-            backdrop-filter: blur(4px); border: 2px solid rgba(255,255,255,0.1);
-        }
+        #weapon-select { position: absolute; bottom: 130px; left: 50%; transform: translateX(-50%); display: flex; gap: 16px; background: rgba(0,0,0,0.7); padding: 12px 20px; border-radius: 14px; z-index: 10; pointer-events: auto; backdrop-filter: blur(4px); border: 2px solid rgba(255,255,255,0.1); }
         #weapon-select.hidden { opacity: 0; pointer-events: none; }
-        .weapon-option {
-            width: 56px; height: 56px; border: 3px solid #888; border-radius: 12px;
-            cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column;
-            align-items: center; justify-content: center; font-size: 12px; color: #fff;
-            background: rgba(0,0,0,0.3); gap: 2px;
-        }
+        .weapon-option { width: 56px; height: 56px; border: 3px solid #888; border-radius: 12px; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; color: #fff; background: rgba(0,0,0,0.3); gap: 2px; }
         .weapon-option:hover { transform: scale(1.08); border-color: #aaa; }
         .weapon-option.selected { border-color: #ffdd44; box-shadow: 0 0 16px rgba(255,220,68,0.4); background: rgba(255,220,68,0.15); }
         .weapon-option .icon { font-size: 24px; }
         .weapon-option .label { font-size: 10px; opacity: 0.7; }
         .weapon-option .dmg { font-size: 9px; color: #ff6b6b; }
 
-        #combat-status {
-            position: absolute; top: 120px; left: 50%; transform: translateX(-50%);
-            color: #fff; font-size: 24px; font-weight: 700; z-index: 12; pointer-events: none;
-            text-shadow: 0 2px 12px rgba(0,0,0,0.8); opacity: 0; transition: opacity 0.3s;
-        }
+        #combat-status { position: absolute; top: 120px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 24px; font-weight: 700; z-index: 12; pointer-events: none; text-shadow: 0 2px 12px rgba(0,0,0,0.8); opacity: 0; transition: opacity 0.3s; }
         #combat-status.show { opacity: 1; }
         #combat-status.hit { color: #ff4444; }
         #combat-status.heal { color: #4caf50; }
         #combat-status.block { color: #ffdd44; }
 
-        #ingame-hint {
-            position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
-            color: rgba(255,255,255,0.5); font-size: 14px; background: rgba(0,0,0,0.5);
-            padding: 8px 20px; border-radius: 30px; white-space: nowrap; z-index: 10;
-            pointer-events: none; transition: opacity 0.5s;
-        }
+        #ingame-hint { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.5); font-size: 14px; background: rgba(0,0,0,0.5); padding: 8px 20px; border-radius: 30px; white-space: nowrap; z-index: 10; pointer-events: none; }
         #ingame-hint.hidden { opacity: 0; }
 
-        #soon-popup {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
-            background: rgba(0,0,0,0.88); color: #fff; padding: 30px 50px;
-            border-radius: 20px; font-size: 28px; font-weight: 600;
-            backdrop-filter: blur(6px); border: 2px solid #ffa726;
-            box-shadow: 0 12px 40px rgba(0,0,0,0.7); z-index: 40;
-            display: none; text-align: center; pointer-events: none;
-        }
-        #soon-popup.show { display: block; animation: popIn 0.3s ease; }
-
-        /* Мобильные кнопки */
-        #joystick-area {
-            position: absolute; bottom: 120px; left: 30px; width: 130px; height: 130px;
-            border-radius: 50%; background: rgba(255,255,255,0.08); border: 3px solid rgba(255,255,255,0.25);
-            z-index: 15; display: none; touch-action: none; pointer-events: auto;
-        }
+        #net-status { position: absolute; top: 16px; right: 16px; z-index: 14; background: rgba(0,0,0,0.7); padding: 8px 14px; border-radius: 20px; color: #fff; font-size: 14px; font-weight: 600; border: 2px solid #7cb342; display: none; }
+        #net-status.active { display: block; }
+        #net-status .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4caf50; margin-right: 6px; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+        <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 5: Стили джойстика, кнопок, модалки connect + media ═══ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+        #joystick-area { position: absolute; bottom: 120px; left: 30px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 3px solid rgba(255,255,255,0.25); z-index: 15; display: none; touch-action: none; pointer-events: auto; }
         #joystick-area.active { display: block; }
-        #joystick-knob {
-            position: absolute; top: 50%; left: 50%; width: 50px; height: 50px;
-            border-radius: 50%; background: rgba(255,255,255,0.35); border: 2px solid rgba(255,255,255,0.5);
-            transform: translate(-50%,-50%); pointer-events: none; transition: none;
-        }
+        #joystick-knob { position: absolute; top: 50%; left: 50%; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.35); border: 2px solid rgba(255,255,255,0.5); transform: translate(-50%,-50%); pointer-events: none; transition: none; }
         #joystick-knob.pressed { background: rgba(255,255,255,0.55); }
 
-        #jump-btn {
-            position: absolute; bottom: 140px; right: 30px; width: 70px; height: 70px;
-            border-radius: 50%; background: rgba(255,255,255,0.12); border: 3px solid rgba(255,255,255,0.25);
-            color: #fff; font-size: 14px; font-weight: 600; z-index: 15; display: none;
-            touch-action: none; pointer-events: auto; align-items: center; justify-content: center;
-            backdrop-filter: blur(4px);
-        }
+        #jump-btn { position: absolute; bottom: 140px; right: 30px; width: 70px; height: 70px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 3px solid rgba(255,255,255,0.25); color: #fff; font-size: 14px; font-weight: 600; z-index: 15; display: none; touch-action: none; pointer-events: auto; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
         #jump-btn.active { display: flex; }
         #jump-btn:active { background: rgba(255,255,255,0.3); transform: scale(0.92); }
 
-        #action-btn {
-            position: absolute; bottom: 140px; right: 120px; width: 70px; height: 70px;
-            border-radius: 50%; background: rgba(255,50,50,0.2); border: 3px solid rgba(255,50,50,0.4);
-            color: #fff; font-size: 28px; z-index: 15; display: none; touch-action: none;
-            pointer-events: auto; align-items: center; justify-content: center; backdrop-filter: blur(4px);
-            transition: all 0.1s;
-        }
+        #action-btn { position: absolute; bottom: 140px; right: 120px; width: 70px; height: 70px; border-radius: 50%; background: rgba(255,50,50,0.2); border: 3px solid rgba(255,50,50,0.4); color: #fff; font-size: 28px; z-index: 15; display: none; touch-action: none; pointer-events: auto; align-items: center; justify-content: center; backdrop-filter: blur(4px); transition: all 0.1s; }
         #action-btn.active { display: flex; }
         #action-btn:active { transform: scale(0.92); background: rgba(255,50,50,0.4); }
         #action-btn.blocking { background: rgba(255,220,68,0.3); border-color: #ffdd44; }
 
-        #weapon-switch-btn {
-            position: absolute; bottom: 220px; right: 30px; width: 50px; height: 50px;
-            border-radius: 50%; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.2);
-            color: #fff; font-size: 20px; z-index: 15; display: none; touch-action: none;
-            pointer-events: auto; align-items: center; justify-content: center;
-        }
+        #weapon-switch-btn { position: absolute; bottom: 220px; right: 30px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.2); color: #fff; font-size: 20px; z-index: 15; display: none; touch-action: none; pointer-events: auto; align-items: center; justify-content: center; }
         #weapon-switch-btn.active { display: flex; }
         #weapon-switch-btn:active { transform: scale(0.92); background: rgba(255,255,255,0.2); }
 
-        #shield-btn {
-            position: absolute; bottom: 220px; right: 100px; width: 50px; height: 50px;
-            border-radius: 50%; background: rgba(255,220,68,0.15); border: 2px solid rgba(255,220,68,0.3);
-            color: #fff; font-size: 20px; z-index: 15; display: none; touch-action: none;
-            pointer-events: auto; align-items: center; justify-content: center;
-        }
+        #shield-btn { position: absolute; bottom: 220px; right: 100px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,220,68,0.15); border: 2px solid rgba(255,220,68,0.3); color: #fff; font-size: 20px; z-index: 15; display: none; touch-action: none; pointer-events: auto; align-items: center; justify-content: center; }
         #shield-btn.active { display: flex; }
         #shield-btn:active { transform: scale(0.92); background: rgba(255,220,68,0.3); }
         #shield-btn.blocking { background: rgba(255,220,68,0.4); border-color: #ffdd44; }
 
-        @keyframes popIn {
-            from { transform: translate(-50%,-50%) scale(0.8); opacity: 0; }
-            to { transform: translate(-50%,-50%) scale(1); opacity: 1; }
-        }
+        #connect-modal input[type="text"] { width: 100%; padding: 12px 16px; font-size: 16px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.35); color: #fff; outline: none; font-family: inherit; }
+        #connect-modal input[type="text"]:focus { border-color: #ffa726; }
+        #connect-modal .field { text-align: left; margin-bottom: 14px; }
+        #connect-modal .field label { display: block; color: #ddd; font-size: 14px; margin-bottom: 6px; font-weight: 600; }
+        #connect-modal .settings-buttons { display: flex; gap: 12px; margin-top: 20px; justify-content: center; }
+
+        .settings-btn { padding: 12px 32px; font-size: 18px; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; transition: all 0.2s ease; flex: 1; }
+        .settings-btn:hover { transform: scale(1.04); }
+        .settings-btn:active { transform: scale(0.97); }
+        .settings-btn.primary { background: #2196f3; color: #fff; }
+        .settings-btn.primary:hover { background: #42a5f5; }
+        .settings-btn.secondary { background: rgba(255,255,255,0.15); color: #fff; }
+        .settings-btn.secondary:hover { background: rgba(255,255,255,0.25); }
+
+        #connect-status { color: #888; font-size: 14px; margin-top: 12px; min-height: 18px; }
+        #connect-status.error { color: #ef5350; }
+        #connect-status.ok { color: #7cb342; }
+
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
         @media (max-width: 600px) {
             #menu h1 { font-size: 42px; }
             .menu-btn { font-size: 18px; padding: 12px 20px; min-width: 140px; }
-            #device-modal .modal-box { padding: 28px 24px; }
-            #device-modal h2 { font-size: 22px; }
-            #loading-screen .loading-box { padding: 28px 24px; }
-            #loading-screen h2 { font-size: 22px; }
-            #settings-modal .modal-box { padding: 28px 24px; }
-            #settings-modal h2 { font-size: 22px; }
-            .setting-item label { font-size: 15px; }
+            .modal-box { padding: 28px 24px !important; }
+            .modal-box h2 { font-size: 22px; }
             .settings-btn { font-size: 16px; padding: 10px 20px; }
             #ingame-hint { font-size: 11px; padding: 6px 14px; bottom: 20px; white-space: normal; max-width: 90%; }
             #weapon-select { bottom: 100px; padding: 8px 12px; gap: 8px; }
@@ -277,10 +172,11 @@
             #combat-status { font-size: 18px; top: 100px; }
         }
     </style>
-</head>
+</head><!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 6: Тело HTML — модалки и меню ═══════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
 <body>
 
-    <!-- ДИАЛОГ ВЫБОРА УСТРОЙСТВА -->
     <div id="device-modal" class="overlay">
         <div class="modal-box">
             <h2>🖥️ Выберите устройство</h2>
@@ -292,7 +188,6 @@
         </div>
     </div>
 
-    <!-- ЗАГРУЗОЧНЫЙ ЭКРАН -->
     <div id="loading-screen" class="overlay hidden">
         <div class="loading-box">
             <h2>⏳ Загрузка <span>Test Craft</span></h2>
@@ -304,23 +199,36 @@
         </div>
     </div>
 
-    <!-- НАСТРОЙКИ -->
     <div id="settings-modal" class="overlay hidden">
         <div class="modal-box">
             <h2>⚙️ <span>Настройки</span></h2>
-            <div class="setting-item">
-                <label>🎨 Шейдеры (Bloom)</label>
-                <div class="toggle-switch" id="shader-toggle">
-                    <div class="toggle-knob"></div>
-                </div>
-            </div>
+            <p style="margin-bottom:20px;">Рендер чистый, без шейдеров Bloom.</p>
             <div class="settings-buttons">
                 <button class="settings-btn primary" id="settings-close">Закрыть</button>
             </div>
         </div>
     </div>
 
-    <!-- ГЛАВНОЕ МЕНЮ -->
+    <div id="connect-modal" class="overlay hidden">
+        <div class="modal-box">
+            <h2>🌐 <span>Сетевая игра</span></h2>
+            <p>Введите ник и адрес сервера</p>
+            <div class="field">
+                <label>Ваш ник</label>
+                <input type="text" id="input-name" value="Player" maxlength="16" />
+            </div>
+            <div class="field">
+                <label>Адрес сервера (WebSocket)</label>
+                <input type="text" id="input-server" placeholder="ws://host:port" />
+            </div>
+            <div id="connect-status"></div>
+            <div class="settings-buttons">
+                <button class="settings-btn primary" id="connect-go">Подключиться</button>
+                <button class="settings-btn secondary" id="connect-cancel">Отмена</button>
+            </div>
+        </div>
+    </div>
+
     <div id="menu" class="hidden">
         <h1>Test <span>Craft</span></h1>
         <div class="subtitle">⭐ Добро пожаловать в мир блоков!</div>
@@ -332,11 +240,9 @@
             <button class="menu-btn exit" id="btn-exit">⛔ Выйти</button>
         </div>
     </div>
-
-    <!-- ВСПЛЫВАЮЩЕЕ ОКНО "СКОРО" -->
-    <div id="soon-popup">🛠 Скоро</div>
-
-    <!-- PvP / Игровой HUD -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 7: HUD, кнопки, importmap ═══════════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
     <div id="pvp-hud">
         <div class="health-bar-container">
             <div class="label"><span class="name">🧑 Вы</span><span class="hp" id="player-hp-text">100/100</span></div>
@@ -347,6 +253,7 @@
             <div class="health-bar"><div class="fill enemy" id="enemy-health" style="width:100%"><span class="fill-text" id="enemy-hp-fill">100</span></div></div>
         </div>
     </div>
+
     <div id="game-hud">
         <div class="health-bar-container">
             <div class="label"><span class="name">🧑 Вы</span><span class="hp">❤️ 100</span></div>
@@ -354,19 +261,16 @@
         </div>
     </div>
 
+    <div id="net-status"><span class="dot"></span><span id="net-status-text">0 online</span></div>
     <div id="combat-status"></div>
+    <div id="ingame-hint" class="hidden">WASD — ходьба · Пробел — прыжок</div>
 
-    <!-- Игровой HUD -->
-    <div id="ingame-hint" class="hidden">WASD — ходьба · Пробел — прыжок · 1-3 — оружие · ЛКМ — атака · ПКМ — щит</div>
-
-    <!-- Выбор оружия -->
     <div id="weapon-select" class="hidden">
         <div class="weapon-option selected" data-weapon="0"><span class="icon">🗡️</span><span class="label">Меч</span><span class="dmg">-5 HP</span></div>
         <div class="weapon-option" data-weapon="1"><span class="icon">🏹</span><span class="label">Лук</span><span class="dmg">-15 HP</span></div>
         <div class="weapon-option" data-weapon="2"><span class="icon">🛡️</span><span class="label">Щит</span><span class="dmg">-100%</span></div>
     </div>
 
-    <!-- Мобильные кнопки -->
     <div id="joystick-area"><div id="joystick-knob"></div></div>
     <button id="jump-btn">⬆️</button>
     <button id="action-btn">⚔️</button>
@@ -381,42 +285,37 @@
             }
         }
     </script>
-
+    <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 8: JS — импорты, состояние, сцена ═══════════════ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
     <script type="module">
-        // ============================================================
-        // ПОЛНАЯ ВЕРСИЯ С ТРЕМЯ РЕЖИМАМИ (ОДИНОЧНАЯ, СЕТЕВАЯ (скоро), PvP)
-        // ============================================================
         import * as THREE from 'three';
         import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
-        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-        import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-        // ----- СОСТОЯНИЕ -----
         let deviceType = null;
         let isMenuVisible = false;
         let isGameActive = false;
-        let gameMode = null; // 'single', 'pvp'
-        let shadersEnabled = false;
-        let composer = null;
-        let bloomPass = null;
-        let renderPass = null;
-        let outputPass = null;
+        let gameMode = null;
 
         const player = {
             health: 100, maxHealth: 100, weapon: 0, isBlocking: false,
             attackCooldown: 0, position: new THREE.Vector3(0,5,0)
         };
+
         const enemy = {
             health: 100, maxHealth: 100,
             position: new THREE.Vector3(0,5,10),
             state: 'idle', attackCooldown: 0, stateTimer: 0, blockTimer: 0,
             isBlocking: false, speed: 2.5, attackRange: 2.5, detectionRange: 20
         };
+
         const arrows = [];
 
-        // ----- СЦЕНА -----
+        let socket = null;
+        let myPlayerId = null;
+        let lastMoveSend = 0;
+        const remotePlayers = new Map();
+
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x1a2a3a);
         scene.fog = new THREE.FogExp2(0x1a2a3a, 0.006);
@@ -433,76 +332,50 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         document.body.prepend(renderer.domElement);
 
-        // ----- УПРАВЛЕНИЕ ШЕЙДЕРАМИ -----
-        function initComposer() {
-            if (composer) return;
-            composer = new EffectComposer(renderer);
-            renderPass = new RenderPass(scene, camera);
-            composer.addPass(renderPass);
-            bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.25, 0.3, 0.1);
-            composer.addPass(bloomPass);
-            outputPass = new OutputPass();
-            composer.addPass(outputPass);
-            console.log('✨ Шейдеры включены');
-        }
+        scene.add(new THREE.AmbientLight(0x404060, 0.6));
 
-        function destroyComposer() {
-            if (!composer) return;
-            composer.passes.forEach(p => p.dispose && p.dispose());
-            composer.dispose && composer.dispose();
-            composer = null;
-            bloomPass = null;
-            renderPass = null;
-            outputPass = null;
-            console.log('💡 Шейдеры выключены');
-        }
-
-        function toggleShaders(enable) {
-            shadersEnabled = enable;
-            if (enable) initComposer();
-            else destroyComposer();
-            localStorage.setItem('testcraft_shaders', enable ? '1' : '0');
-            updateShaderToggleUI();
-        }
-
-        // ----- ОСВЕЩЕНИЕ -----
-        const ambient = new THREE.AmbientLight(0x404060, 0.6);
-        scene.add(ambient);
         const sun = new THREE.DirectionalLight(0xffeedd, 1.2);
         sun.position.set(15, 25, 10);
         sun.castShadow = true;
         sun.shadow.mapSize.width = 512;
         sun.shadow.mapSize.height = 512;
         scene.add(sun);
+
         const fill = new THREE.DirectionalLight(0x8888ff, 0.3);
         fill.position.set(-20, 10, -20);
         scene.add(fill);
 
-        // ----- УПРАВЛЕНИЕ -----
         const controls = new PointerLockControls(camera, renderer.domElement);
-
-        // ----- БЛОКИ (арена/мир) -----
+        const raycaster = new THREE.Raycaster();
+        <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 9: Блоки, мир, модели ════════════════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
         const blocks = new Map();
         const BLOCK_TYPES = { GRASS:0, DIRT:1, STONE:2, WOOD:3 };
         const BLOCK_COLORS = { 0:0x7cb342, 1:0x8d6e63, 2:0x9e9e9e, 3:0x795548 };
+        const sharedGeo = new THREE.BoxGeometry(1,1,1);
+        const materialCache = {};
 
-        function addBlock(x,y,z,type) {
-            x=Math.floor(x); y=Math.floor(y); z=Math.floor(z);
-            const key=`${x},${y},${z}`;
-            if (blocks.has(key)) return;
-            const color = BLOCK_COLORS[type];
-            const mat = new THREE.MeshLambertMaterial({ color });
-            const mesh = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), mat);
+        for (const [t, c] of Object.entries(BLOCK_COLORS)) {
+            materialCache[t] = new THREE.MeshLambertMaterial({ color: c });
+        }
+
+        function addBlock(x, y, z, type) {
+            x = Math.floor(x); y = Math.floor(y); z = Math.floor(z);
+            const key = `${x},${y},${z}`;
+            if (blocks.has(key)) return false;
+            const mesh = new THREE.Mesh(sharedGeo, materialCache[type] || materialCache[0]);
             mesh.position.set(x+0.5, y+0.5, z+0.5);
             mesh.castShadow = true;
             mesh.receiveShadow = true;
             scene.add(mesh);
             blocks.set(key, { type, mesh });
+            return true;
         }
 
-        function removeBlock(x,y,z) {
-            x=Math.floor(x); y=Math.floor(y); z=Math.floor(z);
-            const key=`${x},${y},${z}`;
+        function removeBlock(x, y, z) {
+            x = Math.floor(x); y = Math.floor(y); z = Math.floor(z);
+            const key = `${x},${y},${z}`;
             const entry = blocks.get(key);
             if (!entry) return false;
             scene.remove(entry.mesh);
@@ -510,217 +383,205 @@
             return true;
         }
 
-        function isSolid(x,y,z) {
+        function isSolid(x, y, z) {
             return blocks.has(`${Math.floor(x)},${Math.floor(y)},${Math.floor(z)}`);
         }
 
+        function mulberry32(seed) {
+            return function() {
+                seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+                let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+                t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+
         function createWorld() {
-            const size = 20, half = size/2;
-            for (let x=-half; x<half; x++) for (let z=-half; z<half; z++) {
-                addBlock(x, -1, z, BLOCK_TYPES.STONE);
-                addBlock(x, 0, z, BLOCK_TYPES.GRASS);
-            }
-            // Небольшие холмы
-            for (let i=0; i<10; i++) {
-                const x = (Math.random()-0.5)*size*0.8;
-                const z = (Math.random()-0.5)*size*0.8;
-                for (let dy=1; dy<=2; dy++) {
-                    addBlock(x, dy, z, BLOCK_TYPES.DIRT);
+            const rand = mulberry32(1337);
+            const size = 20, half = size / 2;
+
+            for (let x = -half; x < half; x++) {
+                for (let z = -half; z < half; z++) {
+                    addBlock(x, -1, z, BLOCK_TYPES.STONE);
+                    addBlock(x, 0, z, BLOCK_TYPES.GRASS);
                 }
+            }
+
+            for (let i = 0; i < 10; i++) {
+                const x = (rand() - 0.5) * size * 0.8;
+                const z = (rand() - 0.5) * size * 0.8;
+                for (let dy = 1; dy <= 2; dy++) addBlock(x, dy, z, BLOCK_TYPES.DIRT);
                 addBlock(x, 3, z, BLOCK_TYPES.GRASS);
             }
-            // Несколько деревьев
-            const treePositions = [
-                [-5, -4], [5, -5], [-6, 6], [7, 4], [-8, -8], [8, 8]
-            ];
+
+            const treePositions = [[-5,-4],[5,-5],[-6,6],[7,4],[-8,-8],[8,8]];
             for (const [tx, tz] of treePositions) {
-                for (let y=1; y<=3; y++) addBlock(tx, y, tz, BLOCK_TYPES.WOOD);
-                for (let dx=-1; dx<=1; dx++) for (let dz=-1; dz<=1; dz++) {
-                    if (dx===0 && dz===0) continue;
-                    addBlock(tx+dx, 4, tz+dz, BLOCK_TYPES.GRASS);
+                for (let y = 1; y <= 3; y++) addBlock(tx, y, tz, BLOCK_TYPES.WOOD);
+                for (let dx = -1; dx <= 1; dx++) {
+                    for (let dz = -1; dz <= 1; dz++) {
+                        if (dx === 0 && dz === 0) continue;
+                        addBlock(tx+dx, 4, tz+dz, BLOCK_TYPES.GRASS);
+                    }
                 }
                 addBlock(tx, 5, tz, BLOCK_TYPES.GRASS);
             }
         }
 
-        // ----- МОДЕЛИ ИГРОКОВ (упрощённые) -----
-        function createPlayerModel(isEnemy=false) {
+        function clearWorld() {
+            for (const [, entry] of blocks) scene.remove(entry.mesh);
+            blocks.clear();
+        }
+
+        function makeNameSprite(text, color = '#ffffff') {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256; canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'rgba(0,0,0,0.6)';
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(0, 0, 256, 64, 16);
+            else ctx.rect(0, 0, 256, 64);
+            ctx.fill();
+            ctx.fillStyle = color;
+            ctx.font = 'bold 32px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(text).slice(0, 16), 128, 34);
+            const tex = new THREE.CanvasTexture(canvas);
+            const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+            spr.scale.set(1.6, 0.4, 1);
+            spr.position.y = 1.85;
+            return spr;
+        }
+
+        function createPlayerModel(colorBody = 0x4444ff, colorHead = 0xffdbac, name = null) {
             const g = new THREE.Group();
-            const col = isEnemy ? 0xff4444 : 0x4444ff;
-            const body = new THREE.Mesh(new THREE.BoxGeometry(0.6,0.8,0.3), new THREE.MeshLambertMaterial({color:col}));
-            body.position.y=0.6; g.add(body);
-            const head = new THREE.Mesh(new THREE.BoxGeometry(0.4,0.4,0.4), new THREE.MeshLambertMaterial({color:isEnemy?0xff6666:0xffdbac}));
-            head.position.y=1.2; g.add(head);
-            const armMat = new THREE.MeshLambertMaterial({color:col});
+            const body = new THREE.Mesh(new THREE.BoxGeometry(0.6,0.8,0.3), new THREE.MeshLambertMaterial({color:colorBody}));
+            body.position.y = 0.6; g.add(body);
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.4,0.4,0.4), new THREE.MeshLambertMaterial({color:colorHead}));
+            head.position.y = 1.2; g.add(head);
+            const armMat = new THREE.MeshLambertMaterial({color:colorBody});
             const armGeo = new THREE.BoxGeometry(0.12,0.5,0.12);
             const la = new THREE.Mesh(armGeo, armMat); la.position.set(-0.4,0.7,0); g.add(la);
             const ra = new THREE.Mesh(armGeo, armMat); ra.position.set(0.4,0.7,0); g.add(ra);
-            const legMat = new THREE.MeshLambertMaterial({color:isEnemy?0xcc3333:0x3333cc});
+            const legMat = new THREE.MeshLambertMaterial({color:0x3333cc});
             const legGeo = new THREE.BoxGeometry(0.2,0.4,0.2);
             const ll = new THREE.Mesh(legGeo, legMat); ll.position.set(-0.15,0.2,0); g.add(ll);
             const rl = new THREE.Mesh(legGeo, legMat); rl.position.set(0.15,0.2,0); g.add(rl);
-            if (isEnemy) {
-                const canvas = document.createElement('canvas');
-                canvas.width=128; canvas.height=32;
-                const ctx=canvas.getContext('2d');
-                ctx.fillStyle='rgba(0,0,0,0.5)';
-                ctx.roundRect(0,0,128,32,8);
-                ctx.fill();
-                ctx.fillStyle='#ff4444';
-                ctx.font='bold 18px Arial';
-                ctx.textAlign='center';
-                ctx.textBaseline='middle';
-                ctx.fillText('👾 ИИ-враг',64,18);
-                const tex=new THREE.CanvasTexture(canvas);
-                const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));
-                spr.position.y=1.8; spr.scale.set(1.2,0.3,1);
-                g.add(spr);
-            }
-            const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.4,8), new THREE.ShadowMaterial({opacity:0.3}));
-            shadow.rotation.x=-Math.PI/2; shadow.position.y=0.01; shadow.receiveShadow=true; g.add(shadow);
+            if (name) g.add(makeNameSprite(name, '#88ccff'));
             return g;
         }
 
         function createWeaponModel(type) {
             const g = new THREE.Group();
-            if (type===0) { // меч
+            if (type === 0) {
                 const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.06,0.3), new THREE.MeshLambertMaterial({color:0x8d6e63}));
-                handle.rotation.x=Math.PI/2; handle.position.z=0.15; g.add(handle);
+                handle.rotation.x = Math.PI/2; handle.position.z = 0.15; g.add(handle);
                 const blade = new THREE.Mesh(new THREE.BoxGeometry(0.04,0.5,0.02), new THREE.MeshLambertMaterial({color:0xcccccc}));
-                blade.position.z=0.4; g.add(blade);
+                blade.position.z = 0.4; g.add(blade);
                 const guard = new THREE.Mesh(new THREE.BoxGeometry(0.15,0.02,0.02), new THREE.MeshLambertMaterial({color:0xffd700}));
-                guard.position.z=0.3; g.add(guard);
-            } else if (type===1) { // лук
+                guard.position.z = 0.3; g.add(guard);
+            } else if (type === 1) {
                 const curve = new THREE.CubicBezierCurve3(
                     new THREE.Vector3(0,-0.3,0), new THREE.Vector3(0.3,-0.15,0),
                     new THREE.Vector3(0.3,0.15,0), new THREE.Vector3(0,0.3,0)
                 );
-                const pts = curve.getPoints(20);
-                const geo = new THREE.BufferGeometry().setFromPoints(pts);
-                const line = new THREE.Line(geo, new THREE.LineBasicMaterial({color:0x8d6e63}));
-                g.add(line);
-                const string = new THREE.Line(
+                const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(20));
+                g.add(new THREE.Line(geo, new THREE.LineBasicMaterial({color:0x8d6e63})));
+                g.add(new THREE.Line(
                     new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-0.3,0.05), new THREE.Vector3(0,0.3,0.05)]),
                     new THREE.LineBasicMaterial({color:0xffffff})
-                );
-                g.add(string);
-                const handle = new THREE.Mesh(new THREE.BoxGeometry(0.06,0.15,0.06), new THREE.MeshLambertMaterial({color:0x5d4037}));
-                g.add(handle);
-            } else if (type===2) { // щит
+                ));
+                g.add(new THREE.Mesh(new THREE.BoxGeometry(0.06,0.15,0.06), new THREE.MeshLambertMaterial({color:0x5d4037})));
+            } else if (type === 2) {
                 const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,0.05,8), new THREE.MeshLambertMaterial({color:0x4444ff}));
-                shield.rotation.x=Math.PI/2; shield.position.z=0.1; g.add(shield);
+                shield.rotation.x = Math.PI/2; shield.position.z = 0.1; g.add(shield);
                 const rim = new THREE.Mesh(new THREE.TorusGeometry(0.35,0.03,8,8), new THREE.MeshLambertMaterial({color:0xffd700}));
-                rim.rotation.x=Math.PI/2; rim.position.z=0.1; g.add(rim);
+                rim.rotation.x = Math.PI/2; rim.position.z = 0.1; g.add(rim);
             }
             return g;
         }
 
-        const playerMesh = createPlayerModel(false);
-        playerMesh.position.set(0,1.2,0);
+        const playerMesh = createPlayerModel(0x4444ff, 0xffdbac);
+        playerMesh.position.set(0, 1.2, 0);
         scene.add(playerMesh);
+
         let weaponMesh = createWeaponModel(0);
-        weaponMesh.position.set(0.5,0.8,0.3); weaponMesh.rotation.x=-Math.PI/4;
+        weaponMesh.position.set(0.5, 0.8, 0.3);
+        weaponMesh.rotation.x = -Math.PI/4;
         playerMesh.add(weaponMesh);
 
-        const enemyMesh = createPlayerModel(true);
-        enemyMesh.position.set(0,1.2,10);
+        const enemyMesh = createPlayerModel(0xff4444, 0xff8888, '👾 ИИ-враг');
+        enemyMesh.position.set(0, 1.2, 10);
         scene.add(enemyMesh);
-        const enemyWeapon = createWeaponModel(0);
-        enemyWeapon.position.set(0.5,0.8,0.3); enemyWeapon.rotation.x=-Math.PI/4;
-        enemyMesh.add(enemyWeapon);
 
-        // ----- ФИЗИКА -----
-        const PLAYER_HEIGHT=1.6, PLAYER_RADIUS=0.3, GRAVITY=-25, JUMP_SPEED=8, WALK_SPEED=5;
+        const enemyWeapon = createWeaponModel(0);
+        enemyWeapon.position.set(0.5, 0.8, 0.3);
+        enemyWeapon.rotation.x = -Math.PI/4;
+        enemyMesh.add(enemyWeapon);
+        <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 10: Физика, стрелы, HUD-хелперы ═════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+        const PLAYER_HEIGHT = 1.6, PLAYER_RADIUS = 0.3, GRAVITY = -25, JUMP_SPEED = 8, WALK_SPEED = 5;
         const velocity = new THREE.Vector3();
         let onGround = false;
         const keys = { w:false, a:false, s:false, d:false, space:false };
 
         function getPlayerBBox(pos) {
-            const r=PLAYER_RADIUS, bottom=pos.y-PLAYER_HEIGHT, top=pos.y+0.2;
-            return { min: new THREE.Vector3(pos.x-r, bottom, pos.z-r), max: new THREE.Vector3(pos.x+r, top, pos.z+r) };
+            const r = PLAYER_RADIUS, bottom = pos.y - PLAYER_HEIGHT, top = pos.y + 0.2;
+            return {
+                min: new THREE.Vector3(pos.x-r, bottom, pos.z-r),
+                max: new THREE.Vector3(pos.x+r, top, pos.z+r)
+            };
         }
+
         function intersectsBlock(bbox, bx, by, bz) {
             return bbox.max.x > bx && bbox.min.x < bx+1 &&
                    bbox.max.y > by && bbox.min.y < by+1 &&
                    bbox.max.z > bz && bbox.min.z < bz+1;
         }
+
         function collidesWithWorld(bbox) {
-            const minX=Math.floor(bbox.min.x), maxX=Math.floor(bbox.max.x);
-            const minY=Math.floor(bbox.min.y), maxY=Math.floor(bbox.max.y);
-            const minZ=Math.floor(bbox.min.z), maxZ=Math.floor(bbox.max.z);
-            for (let x=minX; x<=maxX; x++) for (let y=minY; y<=maxY; y++) for (let z=minZ; z<=maxZ; z++) {
-                if (isSolid(x,y,z) && intersectsBlock(bbox,x,y,z)) return true;
-            }
+            const minX = Math.floor(bbox.min.x), maxX = Math.floor(bbox.max.x);
+            const minY = Math.floor(bbox.min.y), maxY = Math.floor(bbox.max.y);
+            const minZ = Math.floor(bbox.min.z), maxZ = Math.floor(bbox.max.z);
+            for (let x = minX; x <= maxX; x++)
+                for (let y = minY; y <= maxY; y++)
+                    for (let z = minZ; z <= maxZ; z++)
+                        if (isSolid(x,y,z) && intersectsBlock(bbox,x,y,z)) return true;
             return false;
         }
+
         function isOnGroundForPos(pos) {
-            const r=PLAYER_RADIUS, bottom=pos.y-PLAYER_HEIGHT, checkY=bottom-0.01;
-            for (let dx=-r; dx<=r; dx+=0.4) for (let dz=-r; dz<=r; dz+=0.4) {
-                const bx=Math.floor(pos.x+dx), bz=Math.floor(pos.z+dz), by=Math.floor(checkY);
-                if (isSolid(bx, by, bz)) return true;
-            }
+            const r = PLAYER_RADIUS, bottom = pos.y - PLAYER_HEIGHT, checkY = bottom - 0.01;
+            for (let dx = -r; dx <= r; dx += 0.4)
+                for (let dz = -r; dz <= r; dz += 0.4) {
+                    const bx = Math.floor(pos.x+dx), bz = Math.floor(pos.z+dz), by = Math.floor(checkY);
+                    if (isSolid(bx, by, bz)) return true;
+                }
             return false;
         }
+
         function applyPhysics(pos, vel, delta) {
-            vel.y += GRAVITY*delta;
-            let np = pos.clone(); np.y += vel.y*delta;
-            let bbox = getPlayerBBox(np);
-            if (!collidesWithWorld(bbox)) pos.y = np.y;
+            vel.y += GRAVITY * delta;
+            let np = pos.clone(); np.y += vel.y * delta;
+            if (!collidesWithWorld(getPlayerBBox(np))) pos.y = np.y;
             else vel.y = 0;
-            np = pos.clone(); np.x += vel.x*delta;
-            bbox = getPlayerBBox(np);
-            if (!collidesWithWorld(bbox)) pos.x = np.x;
+            np = pos.clone(); np.x += vel.x * delta;
+            if (!collidesWithWorld(getPlayerBBox(np))) pos.x = np.x;
             else vel.x = 0;
-            np = pos.clone(); np.z += vel.z*delta;
-            bbox = getPlayerBBox(np);
-            if (!collidesWithWorld(bbox)) pos.z = np.z;
+            np = pos.clone(); np.z += vel.z * delta;
+            if (!collidesWithWorld(getPlayerBBox(np))) pos.z = np.z;
             else vel.z = 0;
             return isOnGroundForPos(pos);
         }
 
-        // ----- СТРЕЛЫ -----
-        function createArrow(from, to, damage=15, color=0x8d6e63) {
+        function createArrow(from, to, damage=15, color=0x8d6e63, fromPlayer=true) {
             const dir = new THREE.Vector3().copy(to).sub(from).normalize();
             const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.03,0.3,4), new THREE.MeshLambertMaterial({color}));
             mesh.position.copy(from); mesh.position.y += 1.2;
-            const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0), dir);
-            mesh.quaternion.copy(quat);
+            mesh.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0), dir));
             scene.add(mesh);
-            arrows.push({ mesh, direction:dir, speed:20, distance:0, maxDistance:30, damage });
-        }
-
-        function updateArrows(delta) {
-            for (let i=arrows.length-1; i>=0; i--) {
-                const a = arrows[i];
-                a.mesh.position.add(a.direction.clone().multiplyScalar(a.speed*delta));
-                a.distance += a.speed*delta;
-                if (gameMode==='pvp' && a.distance>0.5 && a.damage===15 && enemy.health>0) {
-                    if (a.mesh.position.distanceTo(enemy.position) < 1.5) {
-                        if (!enemy.isBlocking || isBehind(enemy.position, a.mesh.position)) {
-                            enemy.health = Math.max(0, enemy.health - 15);
-                            updateHealthBars();
-                            showCombatStatus('💥 -15 HP', 'hit');
-                            const knock = a.direction.clone().multiplyScalar(2);
-                            enemy.position.add(knock);
-                        } else showCombatStatus('🛡️ Заблокировано!', 'block');
-                        scene.remove(a.mesh); arrows.splice(i,1); continue;
-                    }
-                }
-                if (gameMode==='pvp' && a.distance>0.5 && a.damage===15 && player.health>0) {
-                    if (a.mesh.position.distanceTo(camera.position) < 1.5) {
-                        if (!player.isBlocking || isBehind(camera.position, a.mesh.position)) {
-                            player.health = Math.max(0, player.health - 15);
-                            updateHealthBars();
-                            showCombatStatus('💔 -15 HP', 'hit');
-                        } else showCombatStatus('🛡️ Заблокировано!', 'block');
-                        scene.remove(a.mesh); arrows.splice(i,1); continue;
-                    }
-                }
-                const pos = a.mesh.position;
-                if (isSolid(Math.floor(pos.x), Math.floor(pos.y-0.5), Math.floor(pos.z)) || a.distance > a.maxDistance) {
-                    scene.remove(a.mesh); arrows.splice(i,1);
-                }
-            }
+            arrows.push({ mesh, direction: dir, speed: 20, distance: 0, maxDistance: 30, damage, fromPlayer });
         }
 
         function isBehind(position, attackerPos) {
@@ -728,723 +589,365 @@
             return dir.z > 0.3;
         }
 
-        // ----- HUD -----
+        function updateArrows(delta) {
+            for (let i = arrows.length - 1; i >= 0; i--) {
+                const a = arrows[i];
+                a.mesh.position.add(a.direction.clone().multiplyScalar(a.speed * delta));
+                a.distance += a.speed * delta;
+
+                if (gameMode === 'pvp') {
+                    if (a.fromPlayer && a.distance > 0.5 && enemy.health > 0) {
+                        if (a.mesh.position.distanceTo(enemy.position) < 1.5) {
+                            if (!enemy.isBlocking || isBehind(enemy.position, a.mesh.position)) {
+                                enemy.health = Math.max(0, enemy.health - 15);
+                                updateHealthBars();
+                                showCombatStatus('💥 -15 HP', 'hit');
+                            } else showCombatStatus('🛡️ Заблокировано!', 'block');
+                            scene.remove(a.mesh); arrows.splice(i,1); continue;
+                        }
+                    }
+                    if (!a.fromPlayer && a.distance > 0.5 && player.health > 0) {
+                        if (a.mesh.position.distanceTo(camera.position) < 1.5) {
+                            if (!player.isBlocking || isBehind(camera.position, a.mesh.position)) {
+                                player.health = Math.max(0, player.health - 15);
+                                updateHealthBars();
+                                showCombatStatus('💔 -15 HP', 'hit');
+                            } else showCombatStatus('🛡️ Заблокировано!', 'block');
+                            scene.remove(a.mesh); arrows.splice(i,1); continue;
+                        }
+                    }
+                }
+
+                const pos = a.mesh.position;
+                if (isSolid(Math.floor(pos.x), Math.floor(pos.y-0.5), Math.floor(pos.z)) || a.distance > a.maxDistance) {
+                    scene.remove(a.mesh); arrows.splice(i,1);
+                }
+            }
+        }
+
         const playerHealthFill = document.getElementById('player-health');
-        const enemyHealthFill = document.getElementById('enemy-health');
+        const enemyHealthFill  = document.getElementById('enemy-health');
         const playerHpText = document.getElementById('player-hp-text');
-        const enemyHpText = document.getElementById('enemy-hp-text');
+        const enemyHpText  = document.getElementById('enemy-hp-text');
         const playerHpFill = document.getElementById('player-hp-fill');
-        const enemyHpFill = document.getElementById('enemy-hp-fill');
+        const enemyHpFill  = document.getElementById('enemy-hp-fill');
         const combatStatus = document.getElementById('combat-status');
         let combatStatusTimeout = null;
+        const netStatusEl   = document.getElementById('net-status');
+        const netStatusText = document.getElementById('net-status-text');
 
         function updateHealthBars() {
-            if (gameMode==='pvp') {
-                const p = (player.health/player.maxHealth)*100;
-                const e = (enemy.health/enemy.maxHealth)*100;
-                playerHealthFill.style.width = p+'%';
-                enemyHealthFill.style.width = e+'%';
+            if (gameMode === 'pvp') {
+                const p = (player.health / player.maxHealth) * 100;
+                const e = (enemy.health / enemy.maxHealth) * 100;
+                playerHealthFill.style.width = p + '%';
+                enemyHealthFill.style.width = e + '%';
                 playerHpText.textContent = `${Math.round(player.health)}/${player.maxHealth}`;
-                enemyHpText.textContent = `${Math.round(enemy.health)}/${enemy.maxHealth}`;
+                enemyHpText.textContent  = `${Math.round(enemy.health)}/${enemy.maxHealth}`;
                 playerHpFill.textContent = Math.round(player.health);
-                enemyHpFill.textContent = Math.round(enemy.health);
-                playerHealthFill.classList.toggle('low', p<25);
-                enemyHealthFill.classList.toggle('low', e<25);
+                enemyHpFill.textContent  = Math.round(enemy.health);
+                playerHealthFill.classList.toggle('low', p < 25);
+                enemyHealthFill.classList.toggle('low', e < 25);
             } else {
-                // Одиночный режим – только здоровье игрока
-                const p = (player.health/player.maxHealth)*100;
+                const p = (player.health / player.maxHealth) * 100;
                 const fill = document.querySelector('#game-hud .fill.player');
-                if (fill) fill.style.width = p+'%';
+                if (fill) fill.style.width = p + '%';
                 const text = document.querySelector('#game-hud .fill-text');
                 if (text) text.textContent = Math.round(player.health);
             }
         }
 
-        function showCombatStatus(text, type='hit') {
+        function showCombatStatus(text, type = 'hit') {
             combatStatus.textContent = text;
-            combatStatus.className = 'show '+type;
+            combatStatus.className = 'show ' + type;
             if (combatStatusTimeout) clearTimeout(combatStatusTimeout);
             combatStatusTimeout = setTimeout(() => { combatStatus.className = ''; }, 800);
         }
 
-        // ----- ВЫБОР ОРУЖИЯ (только для PvP) -----
+        function updateNetStatus() {
+            if (gameMode !== 'multiplayer') { netStatusEl.classList.remove('active'); return; }
+            netStatusEl.classList.add('active');
+            netStatusText.textContent = (remotePlayers.size + 1) + ' online';
+        }
+        <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 11: Оружие, атака, ИИ врага ═════════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
         const weaponOptions = document.querySelectorAll('.weapon-option');
+
         function selectWeapon(index) {
             player.weapon = index;
-            weaponOptions.forEach((el,i)=>el.classList.toggle('selected', i===index));
+            weaponOptions.forEach((el, i) => el.classList.toggle('selected', i === index));
             playerMesh.remove(weaponMesh);
             weaponMesh = createWeaponModel(index);
-            if (index===0) { weaponMesh.position.set(0.5,0.8,0.3); weaponMesh.rotation.x=-Math.PI/4; }
-            else if (index===1) { weaponMesh.position.set(0.3,0.7,0.2); weaponMesh.rotation.x=-0.3; weaponMesh.rotation.z=0.3; }
-            else if (index===2) { weaponMesh.position.set(0.3,0.7,0.1); weaponMesh.rotation.x=0; weaponMesh.rotation.z=0.2; weaponMesh.scale.set(1.2,1.2,0.3); }
+            if (index === 0)      { weaponMesh.position.set(0.5, 0.8, 0.3);  weaponMesh.rotation.x = -Math.PI/4; }
+            else if (index === 1) { weaponMesh.position.set(0.3, 0.7, 0.2);  weaponMesh.rotation.x = -0.3; weaponMesh.rotation.z = 0.3; }
+            else if (index === 2) { weaponMesh.position.set(0.3, 0.7, 0.1);  weaponMesh.rotation.x = 0;    weaponMesh.rotation.z = 0.2; weaponMesh.scale.set(1.2, 1.2, 0.3); }
             playerMesh.add(weaponMesh);
-            document.getElementById('action-btn').textContent = index===0?'⚔️':index===1?'🏹':'🛡️';
+            document.getElementById('action-btn').textContent = index === 0 ? '⚔️' : index === 1 ? '🏹' : '🛡️';
         }
-        weaponOptions.forEach(el=>el.addEventListener('click', ()=>selectWeapon(parseInt(el.dataset.weapon))));
 
-        // ----- АТАКА (только для PvP) -----
+        weaponOptions.forEach(el => el.addEventListener('click', () => selectWeapon(parseInt(el.dataset.weapon))));
+
         function attack() {
-            if (gameMode!=='pvp' || player.health<=0 || player.attackCooldown>0) return;
-            if (player.weapon===0) {
+            if (gameMode !== 'pvp' || player.health <= 0 || player.attackCooldown > 0) return;
+
+            if (player.weapon === 0) {
                 const dist = camera.position.distanceTo(enemy.position);
                 if (dist < 3) {
                     const dir = new THREE.Vector3().copy(enemy.position).sub(camera.position).normalize();
                     const forward = new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
-                    forward.y=0; forward.normalize();
+                    forward.y = 0; forward.normalize();
                     if (dir.angleTo(forward) < 1.2) {
                         if (!enemy.isBlocking || isBehind(enemy.position, camera.position)) {
                             enemy.health = Math.max(0, enemy.health - 5);
                             updateHealthBars();
                             showCombatStatus('⚔️ -5 HP', 'hit');
-                            const knock = new THREE.Vector3().copy(enemy.position).sub(camera.position).normalize().multiplyScalar(0.5);
-                            enemy.position.add(knock);
+                            enemy.position.add(new THREE.Vector3().copy(enemy.position).sub(camera.position).normalize().multiplyScalar(0.5));
                             weaponMesh.rotation.x = -Math.PI/2;
-                            setTimeout(()=>weaponMesh.rotation.x=-Math.PI/4, 150);
+                            setTimeout(() => weaponMesh.rotation.x = -Math.PI/4, 150);
                         } else showCombatStatus('🛡️ Заблокировано!', 'block');
                     }
                 }
                 player.attackCooldown = 0.4;
-            } else if (player.weapon===1) {
+            } else if (player.weapon === 1) {
                 const dir = new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
                 dir.y = -0.1; dir.normalize();
                 const start = camera.position.clone(); start.y += 1.2;
-                const end = start.clone().add(dir.clone().multiplyScalar(30));
-                createArrow(start, end, 15, 0x8d6e63);
+                createArrow(start, start.clone().add(dir.clone().multiplyScalar(30)), 15, 0x8d6e63, true);
                 showCombatStatus('🏹 Стрела!', 'heal');
                 player.attackCooldown = 1.0;
                 weaponMesh.rotation.x = -1.0;
-                setTimeout(()=>weaponMesh.rotation.x=-0.3, 200);
-            } else if (player.weapon===2) {
+                setTimeout(() => weaponMesh.rotation.x = -0.3, 200);
+            } else if (player.weapon === 2) {
                 player.isBlocking = !player.isBlocking;
-                const shieldBtn = document.getElementById('shield-btn');
-                const actionBtn = document.getElementById('action-btn');
-                if (player.isBlocking) {
-                    shieldBtn.classList.add('blocking');
-                    actionBtn.classList.add('blocking');
-                    showCombatStatus('🛡️ Щит поднят!', 'block');
-                    weaponMesh.position.x = 0.5; weaponMesh.position.z = -0.2;
-                } else {
-                    shieldBtn.classList.remove('blocking');
-                    actionBtn.classList.remove('blocking');
-                    weaponMesh.position.x = 0.3; weaponMesh.position.z = 0.1;
-                }
+                const sb = document.getElementById('shield-btn'), ab = document.getElementById('action-btn');
+                sb.classList.toggle('blocking', player.isBlocking);
+                ab.classList.toggle('blocking', player.isBlocking);
+                weaponMesh.position.x = player.isBlocking ? 0.5 : 0.3;
+                weaponMesh.position.z = player.isBlocking ? -0.2 : 0.1;
+                showCombatStatus(player.isBlocking ? '🛡️ Щит поднят!' : 'Щит опущен', 'block');
                 player.attackCooldown = 0.2;
             }
         }
 
-        // ----- ИИ ВРАГА (только для PvP) -----
         function updateEnemy(delta) {
-            if (gameMode!=='pvp' || enemy.health<=0) return;
+            if (gameMode !== 'pvp' || enemy.health <= 0) return;
             enemy.attackCooldown = Math.max(0, enemy.attackCooldown - delta);
             enemy.blockTimer = Math.max(0, enemy.blockTimer - delta);
             enemy.stateTimer += delta;
 
             const dist = enemy.position.distanceTo(camera.position);
-            const vel = new THREE.Vector3(0,0,0);
-            applyPhysics(enemy.position, vel, delta);
+            applyPhysics(enemy.position, new THREE.Vector3(0,0,0), delta);
             enemyMesh.position.copy(enemy.position);
             enemyMesh.position.y += 1.2;
             const look = new THREE.Vector3().copy(camera.position).sub(enemy.position);
-            look.y=0;
-            if (look.length()>0.1) enemyMesh.rotation.y = Math.atan2(look.x, look.z);
+            look.y = 0;
+            if (look.length() > 0.1) enemyMesh.rotation.y = Math.atan2(look.x, look.z);
 
-            if (enemy.stateTimer > 2 + Math.random()*3) {
+            if (enemy.stateTimer > 2 + Math.random() * 3) {
                 enemy.stateTimer = 0;
                 const r = Math.random();
                 if (dist < enemy.attackRange) {
-                    if (r<0.4) enemy.state='attack';
-                    else if (r<0.7) enemy.state='block';
-                    else enemy.state='retreat';
+                    if (r < 0.4) enemy.state = 'attack';
+                    else if (r < 0.7) enemy.state = 'block';
+                    else enemy.state = 'retreat';
                 } else if (dist < enemy.detectionRange) {
-                    if (r<0.6) enemy.state='chase';
-                    else if (r<0.8) enemy.state='attack';
-                    else enemy.state='idle';
-                } else enemy.state='idle';
+                    if (r < 0.6) enemy.state = 'chase';
+                    else if (r < 0.8) enemy.state = 'attack';
+                    else enemy.state = 'idle';
+                } else enemy.state = 'idle';
             }
 
             switch (enemy.state) {
-                case 'idle': break;
                 case 'chase': {
-                    const d = new THREE.Vector3().copy(camera.position).sub(enemy.position);
-                    d.y=0;
-                    if (d.length()>0.5) { d.normalize(); enemy.position.add(d.multiplyScalar(enemy.speed*delta)); }
+                    const d = new THREE.Vector3().copy(camera.position).sub(enemy.position); d.y = 0;
+                    if (d.length() > 0.5) { d.normalize(); enemy.position.add(d.multiplyScalar(enemy.speed * delta)); }
                     break;
                 }
                 case 'attack': {
-                    if (dist < enemy.attackRange && enemy.attackCooldown<=0) {
+                    if (dist < enemy.attackRange && enemy.attackCooldown <= 0) {
                         if (!player.isBlocking || isBehind(camera.position, enemy.position)) {
                             player.health = Math.max(0, player.health - 5);
                             updateHealthBars();
                             showCombatStatus('💔 -5 HP', 'hit');
-                            const knock = new THREE.Vector3().copy(camera.position).sub(enemy.position).normalize().multiplyScalar(0.5);
-                            camera.position.add(knock);
+                            camera.position.add(new THREE.Vector3().copy(camera.position).sub(enemy.position).normalize().multiplyScalar(0.5));
                         } else showCombatStatus('🛡️ Заблокировано!', 'block');
                         enemy.attackCooldown = 1.0;
                         enemyWeapon.rotation.x = -Math.PI/2;
-                        setTimeout(()=>enemyWeapon.rotation.x=-Math.PI/4, 150);
-                    } else if (dist > enemy.attackRange && dist < enemy.detectionRange && Math.random()<0.02) {
+                        setTimeout(() => enemyWeapon.rotation.x = -Math.PI/4, 150);
+                    } else if (dist > enemy.attackRange && dist < enemy.detectionRange && Math.random() < 0.02) {
                         const d = new THREE.Vector3().copy(camera.position).sub(enemy.position);
                         d.y = -0.1; d.normalize();
                         const start = enemy.position.clone(); start.y += 1.2;
-                        const end = start.clone().add(d.clone().multiplyScalar(30));
-                        createArrow(start, end, 15, 0xff4444);
+                        createArrow(start, start.clone().add(d.clone().multiplyScalar(30)), 15, 0xff4444, false);
                         showCombatStatus('🏹 Враг стреляет!', 'hit');
                     }
                     break;
                 }
                 case 'retreat': {
-                    const d = new THREE.Vector3().copy(enemy.position).sub(camera.position);
-                    d.y=0;
-                    if (d.length()>0.5) { d.normalize(); enemy.position.add(d.multiplyScalar(enemy.speed*delta*0.7)); }
+                    const d = new THREE.Vector3().copy(enemy.position).sub(camera.position); d.y = 0;
+                    if (d.length() > 0.5) { d.normalize(); enemy.position.add(d.multiplyScalar(enemy.speed * delta * 0.7)); }
                     break;
                 }
                 case 'block': {
                     enemy.isBlocking = true;
                     enemy.blockTimer = 1.5;
-                    if (enemy.blockTimer <= 0) { enemy.state='chase'; enemy.isBlocking=false; }
+                    if (enemy.blockTimer <= 0) { enemy.state = 'chase'; enemy.isBlocking = false; }
                     break;
                 }
             }
 
-            const half=9;
-            if (Math.abs(enemy.position.x)>half || Math.abs(enemy.position.z)>half) {
+            const half = 9;
+            if (Math.abs(enemy.position.x) > half || Math.abs(enemy.position.z) > half) {
                 enemy.position.set(0,0,0);
-                for (let y=10; y>=0; y--) if (isSolid(0,y,0)) { enemy.position.y=y+1; break; }
+                for (let y = 10; y >= 0; y--) if (isSolid(0,y,0)) { enemy.position.y = y+1; break; }
             }
-            if (enemy.health<=0) {
+
+            if (enemy.health <= 0) {
                 showCombatStatus('🎉 Вы победили!', 'heal');
-                enemy.state='idle';
-                setTimeout(()=>{
-                    enemy.health=enemy.maxHealth;
+                enemy.state = 'idle';
+                setTimeout(() => {
+                    enemy.health = enemy.maxHealth;
                     enemy.position.set((Math.random()-0.5)*10, 0, (Math.random()-0.5)*10);
-                    for (let y=10; y>=0; y--) if (isSolid(Math.floor(enemy.position.x),y,Math.floor(enemy.position.z))) { enemy.position.y=y+1; break; }
+                    for (let y = 10; y >= 0; y--) if (isSolid(Math.floor(enemy.position.x), y, Math.floor(enemy.position.z))) { enemy.position.y = y+1; break; }
                     updateHealthBars();
                     showCombatStatus('👾 Враг возродился!', 'heal');
                 }, 3000);
             }
-            if (enemy.isBlocking && enemy.blockTimer<=0) enemy.isBlocking = false;
+            if (enemy.isBlocking && enemy.blockTimer <= 0) enemy.isBlocking = false;
+        }
+        <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ═══ БЛОК 12: Сеть — удалённые игроки + WebSocket ═════════ -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+        function addRemotePlayer(id, data) {
+            if (id === myPlayerId || remotePlayers.has(id)) return;
+            const hue = (Number(id) * 137.5) % 360;
+            const col = new THREE.Color().setHSL(hue / 360, 0.7, 0.55).getHex();
+            const group = createPlayerModel(col, 0xffdbac, data.name || `Player ${id}`);
+            group.position.set(data.pos[0], data.pos[1], data.pos[2]);
+            group.rotation.y = data.yaw || 0;
+            scene.add(group);
+            remotePlayers.set(id, {
+                group,
+                targetPos: new THREE.Vector3(data.pos[0], data.pos[1], data.pos[2]),
+                targetYaw: data.yaw || 0,
+                name: data.name || `Player ${id}`
+            });
+            updateNetStatus();
         }
 
-        // ----- УПРАВЛЕНИЕ (ПК) -----
-        renderer.domElement.addEventListener('pointerdown', (e) => {
-            if (!isGameActive || !controls.isLocked || deviceType!=='pc') return;
-            if (gameMode==='pvp') {
-                if (e.button===0) attack();
-                else if (e.button===2) {
-                    if (player.weapon===2) attack();
-                    else { const old=player.weapon; selectWeapon(2); setTimeout(()=>selectWeapon(old), 300); }
-                }
-            } else {
-                // Одиночный режим – строим/удаляем блоки
-                const rect = renderer.domElement.getBoundingClientRect();
-                const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-                const y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-                raycaster.setFromCamera(new THREE.Vector2(x,y), camera);
-                const meshes = Array.from(blocks.values()).map(b => b.mesh);
-                const intersects = raycaster.intersectObjects(meshes);
-                if (intersects.length > 0) {
-                    const mesh = intersects[0].object;
-                    const pos = mesh.position;
-                    const bx = Math.floor(pos.x - 0.5);
-                    const by = Math.floor(pos.y - 0.5);
-                    const bz = Math.floor(pos.z - 0.5);
-                    if (e.button === 0) {
-                        // Удалить блок
-                        removeBlock(bx, by, bz);
-                    } else if (e.button === 2) {
-                        // Поставить блок (рядом)
-                        const point = intersects[0].point;
-                        const dx = point.x - pos.x;
-                        const dy = point.y - pos.y;
-                        const dz = point.z - pos.z;
-                        let nx=0, ny=0, nz=0;
-                        const ax=Math.abs(dx), ay=Math.abs(dy), az=Math.abs(dz);
-                        if (ax>=ay && ax>=az) nx = Math.sign(dx);
-                        else if (ay>=ax && ay>=az) ny = Math.sign(dy);
-                        else nz = Math.sign(dz);
-                        const newX = bx + nx;
-                        const newY = by + ny;
-                        const newZ = bz + nz;
-                        if (!isSolid(newX, newY, newZ)) {
-                            addBlock(newX, newY, newZ, BLOCK_TYPES.GRASS);
+        function updateRemotePlayer(id, pos, yaw) {
+            const rp = remotePlayers.get(id);
+            if (!rp) return;
+            rp.targetPos.set(pos[0], pos[1], pos[2]);
+            rp.targetYaw = yaw || 0;
+        }
+
+        function removeRemotePlayer(id) {
+            const rp = remotePlayers.get(id);
+            if (!rp) return;
+            scene.remove(rp.group);
+            remotePlayers.delete(id);
+            updateNetStatus();
+        }
+
+        function clearRemotePlayers() {
+            for (const [, rp] of remotePlayers) scene.remove(rp.group);
+            remotePlayers.clear();
+            updateNetStatus();
+        }
+
+        function animateRemotePlayers() {
+            for (const [, rp] of remotePlayers) {
+                rp.group.position.lerp(rp.targetPos, 0.25);
+                let dyaw = rp.targetYaw - rp.group.rotation.y;
+                while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+                while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+                rp.group.rotation.y += dyaw * 0.3;
+            }
+        }
+
+        function guessDefaultServer() {
+            const saved = localStorage.getItem('testcraft_server');
+            if (saved) return saved;
+            if (location.protocol === 'https:') return `wss://${location.host}`;
+            if (location.protocol === 'http:')  return `ws://${location.host}`;
+            return 'ws://localhost:3000';
+        }
+
+        function connectToServer(url, name) {
+            if (socket) { try { socket.close(); } catch {} }
+            const status = document.getElementById('connect-status');
+            status.textContent = 'Подключение к ' + url + '...';
+            status.className = '';
+
+            let ws;
+            try { ws = new WebSocket(url); }
+            catch (err) {
+                status.textContent = '❌ Неверный адрес: ' + err.message;
+                status.className = 'error';
+                return;
+            }
+            socket = ws;
+
+            ws.onopen = () => {
+                status.textContent = '✅ Подключено, ожидание welcome...';
+                status.className = 'ok';
+                ws.send(JSON.stringify({ type: 'join', name }));
+            };
+
+            ws.onmessage = (event) => {
+                let msg;
+                try { msg = JSON.parse(event.data); } catch { return; }
+
+                switch (msg.type) {
+                    case 'welcome': {
+                        myPlayerId = msg.id;
+                        clearWorld();
+                        createWorld();
+                        for (const act of msg.state.actions) {
+                            if (act.op === 'place') addBlock(act.x, act.y, act.z, act.type);
+                            else if (act.op === 'remove') removeBlock(act.x, act.y, act.z);
                         }
-                    }
-                }
-            }
-        });
-        renderer.domElement.addEventListener('contextmenu', e=>e.preventDefault());
-
-        // ----- RAYCASTER для строительства -----
-        const raycaster = new THREE.Raycaster();
-
-        // ----- ТЕЛЕФОН -----
-        document.getElementById('action-btn').addEventListener('touchstart', (e)=>{
-            if (!isGameActive || deviceType!=='mobile') return;
-            e.preventDefault(); e.stopPropagation();
-            if (gameMode==='pvp') attack();
-            else {
-                // В одиночном режиме – поставить блок (центр экрана)
-                const rect = renderer.domElement.getBoundingClientRect();
-                const cx = rect.left + rect.width/2;
-                const cy = rect.top + rect.height/2;
-                const x = ((cx - rect.left) / rect.width) * 2 - 1;
-                const y = -((cy - rect.top) / rect.height) * 2 + 1;
-                raycaster.setFromCamera(new THREE.Vector2(x,y), camera);
-                const meshes = Array.from(blocks.values()).map(b => b.mesh);
-                const intersects = raycaster.intersectObjects(meshes);
-                if (intersects.length > 0) {
-                    const mesh = intersects[0].object;
-                    const pos = mesh.position;
-                    const bx = Math.floor(pos.x - 0.5);
-                    const by = Math.floor(pos.y - 0.5);
-                    const bz = Math.floor(pos.z - 0.5);
-                    const point = intersects[0].point;
-                    const dx = point.x - pos.x;
-                    const dy = point.y - pos.y;
-                    const dz = point.z - pos.z;
-                    let nx=0, ny=0, nz=0;
-                    const ax=Math.abs(dx), ay=Math.abs(dy), az=Math.abs(dz);
-                    if (ax>=ay && ax>=az) nx = Math.sign(dx);
-                    else if (ay>=ax && ay>=az) ny = Math.sign(dy);
-                    else nz = Math.sign(dz);
-                    const newX = bx + nx;
-                    const newY = by + ny;
-                    const newZ = bz + nz;
-                    if (!isSolid(newX, newY, newZ)) {
-                        addBlock(newX, newY, newZ, BLOCK_TYPES.GRASS);
-                    }
-                }
-            }
-        }, {passive:false});
-
-        document.getElementById('weapon-switch-btn').addEventListener('touchstart', (e)=>{
-            if (!isGameActive || deviceType!=='mobile' || gameMode!=='pvp') return;
-            e.preventDefault(); e.stopPropagation();
-            selectWeapon((player.weapon+1)%3);
-        }, {passive:false});
-
-        document.getElementById('shield-btn').addEventListener('touchstart', (e)=>{
-            if (!isGameActive || deviceType!=='mobile' || gameMode!=='pvp') return;
-            e.preventDefault(); e.stopPropagation();
-            if (player.weapon!==2) selectWeapon(2);
-            else attack();
-        }, {passive:false});
-
-        // Дополнительно: в одиночном режиме долгое нажатие удаляет блок
-        let touchTimer = null;
-        renderer.domElement.addEventListener('touchstart', (e)=>{
-            if (!isGameActive || deviceType!=='mobile' || gameMode!=='single') return;
-            const touch = e.touches[0];
-            touchTimer = setTimeout(()=>{
-                // Удалить блок под пальцем
-                const rect = renderer.domElement.getBoundingClientRect();
-                const x = ((touch.clientX - rect.left) / rect.width) * 2 - 1;
-                const y = -((touch.clientY - rect.top) / rect.height) * 2 + 1;
-                raycaster.setFromCamera(new THREE.Vector2(x,y), camera);
-                const meshes = Array.from(blocks.values()).map(b => b.mesh);
-                const intersects = raycaster.intersectObjects(meshes);
-                if (intersects.length > 0) {
-                    const mesh = intersects[0].object;
-                    const pos = mesh.position;
-                    removeBlock(Math.floor(pos.x-0.5), Math.floor(pos.y-0.5), Math.floor(pos.z-0.5));
-                }
-            }, 500);
-        }, {passive:true});
-        renderer.domElement.addEventListener('touchmove', ()=>{ if (touchTimer) clearTimeout(touchTimer); }, {passive:true});
-        renderer.domElement.addEventListener('touchend', ()=>{ if (touchTimer) clearTimeout(touchTimer); }, {passive:true});
-
-        // ----- ДЖОЙСТИК -----
-        const joystickArea = document.getElementById('joystick-area');
-        const joystickKnob = document.getElementById('joystick-knob');
-        let joystickActive=false, joystickId=null;
-
-        function getJoystickPos(cx, cy) {
-            const rect = joystickArea.getBoundingClientRect();
-            const x = rect.left+rect.width/2, y = rect.top+rect.height/2;
-            const max = rect.width/2 - 20;
-            let dx = cx-x, dy = cy-y;
-            const dist = Math.sqrt(dx*dx+dy*dy);
-            if (dist>max) { dx=dx/dist*max; dy=dy/dist*max; }
-            return { dx, dy, maxDist: max };
-        }
-        function updateJoystick(cx, cy) {
-            const pos = getJoystickPos(cx, cy);
-            joystickKnob.style.transform = `translate(calc(-50% + ${pos.dx}px), calc(-50% + ${pos.dy}px))`;
-            const nx = pos.dx/pos.maxDist, ny = pos.dy/pos.maxDist;
-            const dead=0.15;
-            keys.w = Math.abs(ny)>dead && ny<-0.1;
-            keys.s = Math.abs(ny)>dead && ny>0.1;
-            keys.a = Math.abs(nx)>dead && nx<-0.1;
-            keys.d = Math.abs(nx)>dead && nx>0.1;
-        }
-        function resetJoystick() {
-            joystickKnob.style.transform='translate(-50%,-50%)';
-            keys.w=keys.a=keys.s=keys.d=false;
-            joystickActive=false;
-        }
-        joystickArea.addEventListener('touchstart', (e)=>{
-            if (!isGameActive || deviceType!=='mobile') return;
-            e.preventDefault(); e.stopPropagation();
-            joystickActive=true;
-            const touch=e.touches[0];
-            joystickId=touch.identifier;
-            updateJoystick(touch.clientX, touch.clientY);
-            joystickKnob.classList.add('pressed');
-        }, {passive:false});
-        joystickArea.addEventListener('touchmove', (e)=>{
-            if (!isGameActive || deviceType!=='mobile' || !joystickActive) return;
-            e.preventDefault(); e.stopPropagation();
-            for (const t of e.touches) if (t.identifier===joystickId) updateJoystick(t.clientX, t.clientY);
-        }, {passive:false});
-        joystickArea.addEventListener('touchend', (e)=>{
-            if (!isGameActive || deviceType!=='mobile') return;
-            e.preventDefault(); e.stopPropagation();
-            resetJoystick();
-            joystickKnob.classList.remove('pressed');
-        }, {passive:false});
-        joystickArea.addEventListener('touchcancel', resetJoystick);
-
-        // ----- КНОПКА ПРЫЖКА -----
-        document.getElementById('jump-btn').addEventListener('touchstart', (e)=>{
-            if (!isGameActive || deviceType!=='mobile') return;
-            e.preventDefault(); e.stopPropagation();
-            keys.space = true;
-        }, {passive:false});
-        document.getElementById('jump-btn').addEventListener('touchend', (e)=>{
-            if (!isGameActive || deviceType!=='mobile') return;
-            e.preventDefault(); e.stopPropagation();
-            keys.space = false;
-        }, {passive:false});
-        document.getElementById('jump-btn').addEventListener('touchcancel', ()=>keys.space=false);
-
-        // ----- КЛАВИАТУРА -----
-        window.addEventListener('keydown', (e)=>{
-            const code=e.code;
-            if (['KeyW','KeyA','KeyS','KeyD','Space','Digit1','Digit2','Digit3'].includes(code)) e.preventDefault();
-            if (!isGameActive || deviceType!=='pc') return;
-            if (code==='KeyW') keys.w=true;
-            else if (code==='KeyA') keys.a=true;
-            else if (code==='KeyS') keys.s=true;
-            else if (code==='KeyD') keys.d=true;
-            else if (code==='Space') keys.space=true;
-            else if (gameMode==='pvp') {
-                if (code==='Digit1') selectWeapon(0);
-                else if (code==='Digit2') selectWeapon(1);
-                else if (code==='Digit3') selectWeapon(2);
-            }
-        });
-        window.addEventListener('keyup', (e)=>{
-            const code=e.code;
-            if (['KeyW','KeyA','KeyS','KeyD','Space'].includes(code)) e.preventDefault();
-            if (!isGameActive || deviceType!=='pc') return;
-            if (code==='KeyW') keys.w=false;
-            else if (code==='KeyA') keys.a=false;
-            else if (code==='KeyS') keys.s=false;
-            else if (code==='KeyD') keys.d=false;
-            else if (code==='Space') keys.space=false;
-        });
-
-        // ----- ЛОГИКА ЗАГРУЗКИ -----
-        const deviceModal = document.getElementById('device-modal');
-        const loadingScreen = document.getElementById('loading-screen');
-        const menuEl = document.getElementById('menu');
-        const progressFill = document.getElementById('progress-fill');
-        const progressText = document.getElementById('progress-text');
-        const progressDetail = document.getElementById('progress-detail');
-
-        function startLoading(device) {
-            deviceModal.classList.add('hidden');
-            loadingScreen.classList.remove('hidden');
-            progressFill.style.width = '0%';
-            progressText.textContent = '0%';
-            progressDetail.textContent = 'Инициализация...';
-
-            let progress = 0;
-            const steps = [
-                { at: 10, detail: 'Загрузка движка...' },
-                { at: 25, detail: 'Подготовка текстур...' },
-                { at: 45, detail: 'Создание мира...' },
-                { at: 65, detail: 'Настройка освещения...' },
-                { at: 85, detail: 'Загрузка игроков...' },
-                { at: 100, detail: 'Готово!' }
-            ];
-
-            const interval = setInterval(() => {
-                progress += Math.random() * 4 + 2;
-                if (progress > 100) progress = 100;
-                progressFill.style.width = progress + '%';
-                progressText.textContent = Math.floor(progress) + '%';
-                for (let i = steps.length - 1; i >= 0; i--) {
-                    if (progress >= steps[i].at) {
-                        progressDetail.textContent = steps[i].detail;
+                        clearRemotePlayers();
+                        for (const [id, p] of Object.entries(msg.state.players)) {
+                            if (String(id) === String(myPlayerId)) continue;
+                            addRemotePlayer(id, p);
+                        }
+                        localStorage.setItem('testcraft_server', url);
+                        document.getElementById('connect-modal').classList.add('hidden');
+                        startGame('multiplayer');
                         break;
                     }
+                    case 'player_joined':
+                        if (msg.id !== myPlayerId) addRemotePlayer(msg.id, msg);
+                        break;
+                    case 'player_left':
+                        removeRemotePlayer(msg.id);
+                        break;
+                    case 'player_moved':
+                        updateRemotePlayer(msg.id, msg.pos, msg.yaw);
+                        break;
+                    case 'block_placed':
+                        addBlock(msg.x, msg.y, msg.z, msg.type);
+                        break;
+                    case 'block_removed':
+                        removeBlock(msg.x, msg.y, msg.z);
+                        break;
+                    case 'chat':
+                        console.log(`[chat] ${msg.name}: ${msg.text}`);
+                        break;
                 }
-                if (progress >= 100) {
-                    clearInterval(interval);
-                    setTimeout(() => {
-                        loadingScreen.classList.add('hidden');
-                        menuEl.classList.remove('hidden');
-                        isMenuVisible = true;
-                        deviceType = device;
-                        controls.lockSpeed = device === 'mobile' ? 0.008 : 0.002;
-                        // Восстанавливаем состояние шейдеров из localStorage
-                        const saved = localStorage.getItem('testcraft_shaders');
-                        if (saved === '1') {
-                            shadersEnabled = true;
-                            // Не активируем автоматически, только сохраняем состояние
-                        }
-                        updateShaderToggleUI();
-                        console.log('✅ Загрузка завершена! Устройство:', device);
-                    }, 300);
+            };
+
+            ws.onerror = () => {
+                status.textContent = '❌ Ошибка соединения. Проверьте адрес и что сервер запущен.';
+                status.className = 'error';
+            };
+
+            ws.onclose = () => {
+                if (gameMode === 'multiplayer' && isGameActive) {
+                    showCombatStatus('🔌 Соединение потеряно', 'hit');
                 }
-            }, 60);
+            };
         }
-
-        document.querySelectorAll('.device-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                startLoading(btn.dataset.device);
-            });
-        });
-
-        // ----- НАСТРОЙКИ -----
-        const settingsModal = document.getElementById('settings-modal');
-        const shaderToggle = document.getElementById('shader-toggle');
-
-        function updateShaderToggleUI() {
-            if (shadersEnabled) shaderToggle.classList.add('active');
-            else shaderToggle.classList.remove('active');
-        }
-
-        document.getElementById('btn-settings').addEventListener('click', () => {
-            settingsModal.classList.remove('hidden');
-            updateShaderToggleUI();
-        });
-        document.getElementById('settings-close').addEventListener('click', () => {
-            settingsModal.classList.add('hidden');
-        });
-        shaderToggle.addEventListener('click', () => {
-            const newState = !shadersEnabled;
-            toggleShaders(newState);
-            // Обновим UI
-            updateShaderToggleUI();
-        });
-
-        // ----- КНОПКИ МЕНЮ -----
-        const soonPopup = document.getElementById('soon-popup');
-
-        document.getElementById('btn-single').addEventListener('click', ()=>{
-            if (!deviceType) { deviceModal.classList.remove('hidden'); return; }
-            gameMode = 'single';
-            startGame();
-        });
-
-        document.getElementById('btn-multi').addEventListener('click', ()=>{
-            soonPopup.classList.add('show');
-            setTimeout(() => soonPopup.classList.remove('show'), 2000);
-        });
-
-        document.getElementById('btn-pvp').addEventListener('click', ()=>{
-            if (!deviceType) { deviceModal.classList.remove('hidden'); return; }
-            gameMode = 'pvp';
-            startGame();
-        });
-
-        document.getElementById('btn-exit').addEventListener('click', ()=>{
-            if (confirm('Вы уверены?')) { window.close(); alert('Закройте вкладку.'); }
-        });
-
-        // ----- ЗАПУСК ИГРЫ -----
-        const pvpHud = document.getElementById('pvp-hud');
-        const gameHud = document.getElementById('game-hud');
-        const weaponSelect = document.getElementById('weapon-select');
-        const ingameHint = document.getElementById('ingame-hint');
-        const actionBtn = document.getElementById('action-btn');
-        const weaponSwitchBtn = document.getElementById('weapon-switch-btn');
-        const shieldBtn = document.getElementById('shield-btn');
-
-        function startGame() {
-            menuEl.classList.add('hidden');
-            isGameActive = true;
-            isMenuVisible = false;
-            // Показываем нужный HUD
-            if (gameMode === 'pvp') {
-                pvpHud.classList.add('active');
-                gameHud.classList.remove('active');
-                weaponSelect.classList.remove('hidden');
-                weaponSwitchBtn.classList.add('active');
-                shieldBtn.classList.add('active');
-                actionBtn.textContent = '⚔️';
-                ingameHint.textContent = 'WASD — ходьба · Пробел — прыжок · 1-3 — оружие · ЛКМ — атака · ПКМ — щит';
-                // Спавним врага
-                enemy.position.set(0,0,10);
-                for (let y=10; y>=0; y--) if (isSolid(0,y,0)) { enemy.position.y=y+1; break; }
-                enemy.health = enemy.maxHealth;
-                enemy.isBlocking = false;
-            } else {
-                pvpHud.classList.remove('active');
-                gameHud.classList.add('active');
-                weaponSelect.classList.add('hidden');
-                weaponSwitchBtn.classList.remove('active');
-                shieldBtn.classList.remove('active');
-                actionBtn.textContent = '🧱';
-                ingameHint.textContent = 'WASD — ходьба · Пробел — прыжок · ЛКМ — удалить блок · ПКМ — поставить';
-                // Убираем врага
-                enemy.health = 0;
-            }
-
-            // Создаём мир (если ещё нет)
-            if (blocks.size === 0) createWorld();
-
-            // Ставим игрока на землю
-            camera.position.set(0,2,0);
-            for (let y=10; y>=0; y--) if (isSolid(0,y,0)) { camera.position.y=y+2; break; }
-            player.health = player.maxHealth;
-            player.isBlocking = false;
-            updateHealthBars();
-
-            // Мобильные кнопки
-            if (deviceType==='mobile') {
-                document.getElementById('joystick-area').classList.add('active');
-                document.getElementById('jump-btn').classList.add('active');
-                actionBtn.classList.add('active');
-                if (gameMode==='pvp') {
-                    weaponSwitchBtn.classList.add('active');
-                    shieldBtn.classList.add('active');
-                }
-            } else {
-                document.getElementById('joystick-area').classList.remove('active');
-                document.getElementById('jump-btn').classList.remove('active');
-                actionBtn.classList.remove('active');
-                weaponSwitchBtn.classList.remove('active');
-                shieldBtn.classList.remove('active');
-            }
-
-            ingameHint.classList.remove('hidden');
-            if (deviceType==='pc') controls.lock();
-            console.log(`🎮 Режим ${gameMode} запущен! Шейдеры: ${shadersEnabled ? 'вкл' : 'выкл'}`);
-        }
-
-        // ----- КАМЕРА ТЕЛЕФОНА -----
-        let prevTX=0, prevTY=0, isCam=false;
-        renderer.domElement.addEventListener('touchstart', (e)=>{
-            if (!isGameActive || deviceType!=='mobile') return;
-            const t=e.touches[0];
-            const rects=[joystickArea, document.getElementById('jump-btn'), actionBtn,
-                weaponSwitchBtn, shieldBtn, weaponSelect];
-            for (const el of rects) {
-                if (!el) continue;
-                const r=el.getBoundingClientRect();
-                if (t.clientX>=r.left && t.clientX<=r.right && t.clientY>=r.top && t.clientY<=r.bottom) return;
-            }
-            isCam=true; prevTX=t.clientX; prevTY=t.clientY;
-        }, {passive:true});
-        renderer.domElement.addEventListener('touchmove', (e)=>{
-            if (!isGameActive || deviceType!=='mobile' || !isCam) return;
-            const t=e.touches[0];
-            const dx=t.clientX-prevTX, dy=t.clientY-prevTY;
-            const euler = new THREE.Euler(0,0,0,'YXZ');
-            euler.setFromQuaternion(camera.quaternion);
-            euler.y -= dx*0.005;
-            euler.x -= dy*0.005;
-            euler.x = Math.max(-Math.PI/2+0.1, Math.min(Math.PI/2-0.1, euler.x));
-            camera.quaternion.setFromEuler(euler);
-            prevTX=t.clientX; prevTY=t.clientY;
-        }, {passive:true});
-        renderer.domElement.addEventListener('touchend', ()=>isCam=false, {passive:true});
-        renderer.domElement.addEventListener('touchcancel', ()=>isCam=false, {passive:true});
-
-        // ----- ИГРОВОЙ ЦИКЛ -----
-        const clock = new THREE.Clock();
-
-        function animate() {
-            const delta = Math.min(clock.getDelta(), 0.05);
-
-            if (isMenuVisible) {
-                const angle = performance.now() * 0.0002;
-                camera.position.set(25*Math.sin(angle), 12, 25*Math.cos(angle));
-                camera.lookAt(0,0,0);
-            }
-
-            if (isGameActive) {
-                const shouldMove = (deviceType==='pc' && controls.isLocked) || (deviceType==='mobile');
-                if (shouldMove) {
-                    const forward = new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
-                    forward.y=0; forward.normalize();
-                    const right = new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
-                    right.y=0; right.normalize();
-
-                    let mx=0, mz=0;
-                    if (keys.w) { mx+=forward.x; mz+=forward.z; }
-                    if (keys.s) { mx-=forward.x; mz-=forward.z; }
-                    if (keys.a) { mx-=right.x; mz-=right.z; }
-                    if (keys.d) { mx+=right.x; mz+=right.z; }
-                    const len = Math.sqrt(mx*mx + mz*mz);
-                    if (len>0) { mx/=len; mz/=len; }
-
-                    velocity.x = mx*WALK_SPEED;
-                    velocity.z = mz*WALK_SPEED;
-                    velocity.y += GRAVITY*delta;
-                    if (keys.space && onGround) { velocity.y=JUMP_SPEED; onGround=false; }
-
-                    const pos = camera.position.clone();
-                    onGround = applyPhysics(pos, velocity, delta);
-                    camera.position.copy(pos);
-                    player.position.copy(pos);
-
-                    playerMesh.position.copy(camera.position);
-                    playerMesh.position.y += 1.2;
-                    const rot = new THREE.Euler(0,0,0,'YXZ');
-                    rot.setFromQuaternion(camera.quaternion);
-                    playerMesh.rotation.y = rot.y;
-                }
-
-                // Обновление только для PvP
-                if (gameMode==='pvp') {
-                    player.attackCooldown = Math.max(0, player.attackCooldown - delta);
-                    updateArrows(delta);
-                    updateEnemy(delta);
-                    updateHealthBars();
-
-                    if (player.health <= 0 && player.health > -1) {
-                        player.health = -1;
-                        showCombatStatus('💀 Вы погибли! Ожидание...', 'hit');
-                        setTimeout(()=>{
-                            player.health = player.maxHealth;
-                            camera.position.set(0,5,0);
-                            velocity.set(0,0,0);
-                            updateHealthBars();
-                            showCombatStatus('🔄 Возрождение!', 'heal');
-                        }, 3000);
-                    }
-                } else {
-                    // Одиночный режим – обновляем только здоровье (если падение)
-                    if (player.health <= 0) {
-                        player.health = player.maxHealth;
-                        camera.position.set(0,5,0);
-                        velocity.set(0,0,0);
-                        updateHealthBars();
-                    }
-                }
-            }
-
-            // Рендеринг
-            if (composer) composer.render();
-            else renderer.render(scene, camera);
-            requestAnimationFrame(animate);
-        }
-
-        animate();
-
-        window.addEventListener('resize', ()=>{
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            if (composer) composer.setSize(window.innerWidth, window.innerHeight);
-        });
-
-        console.log('🎮 Test Craft загружен! Доступны режимы: Одиночная, Сетевая (скоро), PvP.');
-        console.log('⚙️ Шейдеры выключены по умолчанию. Включите в настройках.');
-    </script>
-</body>
-</html>
